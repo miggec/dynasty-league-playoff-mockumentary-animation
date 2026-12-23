@@ -42,6 +42,20 @@ function drive(b, R) {
     const t = b['th' + s].rotation; b['thb' + s].rotation.set(t.x * .4, 0, t.z * .5); b['thc' + s].rotation.set(t.x * .4, 0, t.z * .7);
   }
 }
+// Elbows. Poses and reaches say where a hand goes; this decides where the elbow can be. It swings the elbow around the line from shoulder to hand
+// towards where a real one would point (down, out and back; out to the side when the hand is overhead), never lets it bend backwards, and keeps the hand where it was.
+const _e = { u: V(), h: V(), n: V(), k: V(), c: V(), y: V(), z: V(), x: V(), f: V(), m: new T3.Matrix4(), q: new T3.Quaternion(), hq: new T3.Quaternion(), fq: new T3.Quaternion(), t: new T3.Quaternion() }, ELBOW = .85;
+const elbowWay = (h, q, out) => { const up = ss(.30, .95, h.y), bk = ss(.10, .75, -h.z) * (1 - up), a = 1 - up - bk; return out.set((.50 * a + .95 * up + .75 * bk) * q, -.75 * a - .15 * up + .45 * bk, -.50 * a + .35 * up - .30 * bk).addScaledVector(h, -out.dot(h)).normalize(); };
+function elbows(b, sides = 'LR') {
+  for (const s of sides) {
+    const q = s === 'L' ? 1 : -1, A = b['arm' + s], F = b['fore' + s], H = b['hand' + s], l1 = F.position.length(), l2 = H.position.length(), v = _e; v.u.copy(F.position).applyQuaternion(A.quaternion); v.fq.copy(A.quaternion).multiply(F.quaternion); v.h.copy(H.position).applyQuaternion(v.fq).add(v.u); v.hq.copy(v.fq).multiply(H.quaternion); const d = clamp(v.h.length(), .16, (l1 + l2) * .9985); v.h.normalize();
+    v.k.set(0, 0, -1).applyQuaternion(A.quaternion); v.k.addScaledVector(v.h, -v.k.dot(v.h)); elbowWay(v.h, q, v.n); v.c.crossVectors(v.h, v.n); const a = v.k.lengthSq() < 1e-6 ? 0 : Math.atan2(v.k.dot(v.c), v.k.dot(v.n)), a2 = ELBOW * Math.sin(a) * (Math.abs(a) > PI / 2 ? Math.abs(Math.sin(a)) : 1); v.k.copy(v.n).multiplyScalar(Math.cos(a2)).addScaledVector(v.c, Math.sin(a2));
+    const c = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1); v.u.copy(v.h).multiplyScalar(c * l1).addScaledVector(v.k, Math.sqrt(1 - c * c) * l1); v.f.copy(v.h).multiplyScalar(d).sub(v.u).normalize(); v.y.copy(v.u).normalize().negate(); v.z.copy(v.f).addScaledVector(v.y, -v.f.dot(v.y)); if (v.z.lengthSq() < 1e-6) v.z.copy(v.k).negate().addScaledVector(v.y, v.k.dot(v.y)); v.z.normalize(); v.x.crossVectors(v.y, v.z);
+    A.quaternion.setFromRotationMatrix(v.m.makeBasis(v.x, v.y, v.z)); const ang = Math.acos(clamp(-v.f.dot(v.y), -1, 1)); F.quaternion.set(Math.sin(-ang / 2), 0, 0, Math.cos(ang / 2));
+    // turning the hand is the forearm's job; the wrist only bends
+    v.t.copy(A.quaternion).multiply(F.quaternion).invert().multiply(v.hq); if (v.t.w < 0) v.t.set(-v.t.x, -v.t.y, -v.t.z, -v.t.w); let tw = 2 * Math.atan2(v.t.y, v.t.w); if (tw > PI) tw -= TAU; if (tw < -PI) tw += TAU; const t2 = clamp(tw, -1.75, 1.75); v.q.set(0, Math.sin(t2 / 2), 0, Math.cos(t2 / 2)); F.quaternion.multiply(v.q); v.q.set(0, -Math.sin(tw / 2), 0, Math.cos(tw / 2)); H.quaternion.copy(v.q).multiply(v.t); const w = 2 * Math.acos(clamp(H.quaternion.w, -1, 1)); if (w > 1.15) H.quaternion.slerp(v.q.identity(), 1 - 1.15 / w);
+  }
+}
 const ACT = {}; // per person: skin, eyes, wardrobe painter
 const skinTex = {};
 function eyeTex(f) { const S = 256, c = canvas(S, S), g = c.getContext('2d'), r = S / 2 * (f.ir || .52); g.fillStyle = f.sclera || '#f3f0ea'; g.fillRect(0, 0, S, S); g.translate(S / 2, S / 2); const E = (x, y, a, b2, c1) => { g.fillStyle = c1; g.beginPath(); g.ellipse(x, y, a, b2, 0, 0, TAU); g.fill(); }; E(0, 0, r, r * 1.08, shade(f.iris, -.72)); E(0, 0, r * .87, r * .95, shade(f.iris, -.25)); E(0, r * .2, r * .8, r * .72, f.iris); E(0, r * .5, r * .56, r * .38, shade(f.iris, .5)); E(0, 0, r * .42, r * .48, '#07080d'); g.fillStyle = 'rgba(20,16,50,.42)'; g.fillRect(-S, -S, 2 * S, S * .86 - r * .0); return tex(c, { flip: 1 }); }
@@ -58,8 +72,8 @@ function Actor(id, o = {}) {
 }
 Actor.prototype = Object.create(Puppet.prototype);
 Object.assign(Actor.prototype, {
-  pose(p) { const r = this.rest; this.p = p; const q = this.rest; const keep = this.rest; this.rest = [r.hips]; Puppet.prototype.pose.call(this, p); this.rest = keep; drive(this.b, q); return this; },
-  reach(side, tgt, w, pole, leg) { for (let i = 0; i < (leg ? 1 : 2); i++) { Puppet.prototype.reach.call(this, side, tgt, w, pole, leg); if (w != null && w < 1) break; drive(this.b, this.rest); } return this; },
+  pose(p) { const r = this.rest; this.p = p; const q = this.rest; const keep = this.rest; this.rest = [r.hips]; Puppet.prototype.pose.call(this, p); this.rest = keep; if (!this.rawArms) elbows(this.b); drive(this.b, q); return this; },
+  reach(side, tgt, w, pole, leg) { for (let i = 0; i < (leg ? 1 : 2); i++) { Puppet.prototype.reach.call(this, side, tgt, w, pole, leg); if (!leg && !this.rawArms) elbows(this.b, side); if (w != null && w < 1) break; drive(this.b, this.rest); } return this; },
   talk: (t, on = true) => on ? clamp(Math.abs(Math.sin(t * 11)) * .6 + Math.sin(t * 7.3) * .4) : 0,
   face(e, t) {
     const A = this.A, m = e.mouth || 'flat', br = e.brow || 0; let op = typeof e.open === 'number' ? e.open : 1; if (t != null && op > .2) { const k = (t + this.seed * .37) % 3.7; if (k < .15) op *= Math.abs(k - .075) / .075; } const base = A.lid || 0, tk = e.talk || 0, V = this.face0.morphTargetInfluences, S = (n, v) => { const i = this.mi[n]; if (i != null) V[i] = v; }, cl = clamp(1 - op + base * op, 0, 1);

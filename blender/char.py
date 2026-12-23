@@ -338,20 +338,62 @@ class Char:
                 for j in range(1,len(ix)-1): IX.append((ix[0],ix[j],ix[j+1]))
         # inside of the mouth: faces far behind the lips
         lipy=min(c.co[i].y for i in range(len(c.co)) if 'lips' in c.grp[i]);lz=[c.co[i].z for i in range(len(c.co)) if 'lips' in c.grp[i]];lz0,lz1=min(lz),max(lz);lx=max(abs(c.co[i].x) for i in range(len(c.co)) if 'lips' in c.grp[i]);c.lip=(lipy,lz0,lz1,lx)
-        def inner(p):
-            q=sum((c.co[i] for i in p),Vector())/len(p);return lz0-.03<q.z<lz1+.03 and abs(q.x)<.035 and q.y>lipy+.012 and q.y<lipy+.09 and c.bv.ray_cast(q+Vector((0,-.0008,0)),Vector((0,-1,0)))[0] is not None
-        sk=[p for p in c.bodyp if all(cut(c.co[i]) for i in p)];inn=[p for p in sk if inner(p)];si=set(inn);out=[p for p in sk if p not in si];c.headp=out
+        sk=[p for p in c.bodyp if all(cut(c.co[i]) for i in p)];cen=[sum((c.co[i] for i in p),Vector())/len(p) for p in sk];hid=[lz0-.06<q.z<lz1+.05 and abs(q.x)<.05 and lipy+.004<q.y<lipy+.13 and c.bv.ray_cast(q+Vector((0,-.0008,0)),Vector((0,-1,0)))[0] is not None and sum((c.no[i].y for i in p))/len(p)>-.45 for p,q in zip(sk,cen)]
+        ev={}
+        for k,p in enumerate(sk):
+            for a,b in zip(p,p[1:]+p[:1]): ev.setdefault((min(a,b),max(a,b)),[]).append(k)
+        st=[k for k in range(len(sk)) if hid[k] and lipy+.009<cen[k].y<lipy+.02 and abs(cen[k].x)<.01 and lz0<cen[k].z<lz1];si=set(st)
+        while st:
+            k=st.pop();p=sk[k]
+            for a,b in zip(p,p[1:]+p[:1]):
+                for q in ev[(min(a,b),max(a,b))]:
+                    if hid[q] and q not in si: si.add(q);st.append(q)
+        # the lip line: where the skin stops and the mouth begins
+        rim={}
+        for e,ks in ev.items():
+            if len(ks)==2 and (ks[0] in si)!=(ks[1] in si): rim.setdefault(e[0],[]).append(e[1]);rim.setdefault(e[1],[]).append(e[0])
+        left=set(rim);loops=[]
+        while left:
+            L=[left.pop()]
+            while True:
+                n=[q for q in rim[L[-1]] if q in left]
+                if not n: break
+                left.discard(n[0]);L.append(n[0])
+            loops.append(L)
+        loop=min((L for L in loops if len(L)>12),key=lambda L:sum(c.co[i].y for i in L)/len(L));lk=set(zip(loop,loop[1:]+loop[:1]));lk|={(b,a) for a,b in lk};st=[k for k in si if cen[k].y<lipy+.02 and abs(cen[k].x)<.01];si=set(st)
+        while st:
+            k=st.pop();p=sk[k]
+            for a,b in zip(p,p[1:]+p[:1]):
+                if (a,b) in lk: continue
+                for q in ev[(min(a,b),max(a,b))]:
+                    if q not in si: si.add(q);st.append(q)
+        print('  lip line',len(loop),'of',[len(L) for L in loops],'mouth faces',len(si),'width',round(max(c.co[i].x for i in loop)/lx,2));assert all((min(a,b),max(a,b)) in ev for a,b in lk) and len(si)<900,'mouth is not closed'
+        out=[p for k,p in enumerate(sk) if k not in si];c.headp=out
+        # shut the lips completely at rest: no sliver of teeth
+        cu=[sorted((c.co[i].x,c.co[i].z) for i in loop if (c.delta['open'][i][2]>-.012)==u) for u in(True,False)];at=lambda L,x:float(np.interp(x,[p[0] for p in L],[p[1] for p in L]))
+        for i in loop: x=c.co[i].x;c.co[i].z=(at(cu[0],x)+at(cu[1],x))/2+(-.0003 if c.delta['open'][i][2]>-.012 else .0003)
         zc=min(c.co[i].z for p in out for i in p if abs(c.co[i].x)<.01 and c.co[i].y<ec.y+.01 and c.co[i].z>lz0-.07);far=lambda p:(lambda q:q.y>ec.y+.075 or q.z<zc-.004)(sum((c.co[i] for i in p),Vector())/len(p));fr=[p for p in out if not far(p)];bk=[p for p in out if far(p)]
-        part(fr,lambda p:tuple(clamp(x,.004,.996) if j==0 else clamp(x,.004,.965) for j,x in enumerate(c.headuv(p))),sm=sph);part(bk,lambda p:SWX(0),sm=sph);c.nk=len(IX)*3;part(inn,lambda p:SWX(1))
+        part(fr,lambda p:tuple(clamp(x,.004,.996) if j==0 else clamp(x,.004,.965) for j,x in enumerate(c.headuv(p))),sm=sph);part(bk,lambda p:SWX(0),sm=sph);c.nk=len(IX)*3;
+        # inside of the mouth: a closed dark bag hung from the lip line, so it moves with the lips and nothing shows through
+        mc=sum((c.co[i] for i in loop),Vector())/len(loop);b0=len(V);nl=len(loop);md={k:sum((Vector(c.delta[k][i]) for i in loop),Vector())/nl for k in mo}
+        for dy,sx,sz,kd in((0,1,0,1),(.0045,1.0,.0115,1),(.016,.86,.007,.9),(.034,.6,.004,.7),(.040,.02,.0,.6)):
+            for i in loop:
+                p=c.co[i];up=1 if c.delta['open'][i][2]>-.012 else -1;q=Vector((mc.x+(p.x-mc.x)*sx,p.y+dy if dy<.03 else mc.y+dy,p.z+up*sz*max(0,1-(abs(p.x-mc.x)/lx)**2)))
+                V.append(js(q-Vector((0,0,c.zmin))));N.append(js(Vector((0,-1,0))));UV.append(SWX(1));SI.append([BI['head'],0,0,0]);SW.append([1,0,0,0])
+                for k in mo: d=Vector(c.delta[k][i]);mo[k].append(tuple(js(d.lerp(md[k],1-kd)*(1 if dy<.02 else .9))))
+        for r in range(4):
+            for i in range(nl):
+                a,b=b0+r*nl+i,b0+r*nl+(i+1)%nl
+                for t in((a,b,b+nl),(a,b+nl,a+nl)): IX.append(t);IX.append(t[::-1])
         # teeth: two clean arcs; the lower one drops with the jaw
-        zl=(lz0+lz1)/2+.001;jaw=[i for p in inn+out for i in p if abs(c.co[i].x)<.012 and lz0-.012<c.co[i].z<lz0+.002 and c.co[i].y<lipy+.02];jw=lambda k:sum((Vector(c.delta[k][i]) for i in jaw),Vector())/max(1,len(jaw))
-        for z0,z1,low in((zl-.0035,zl+.010,0),(zl-.012,zl-.004,1)):
-            b0=len(V);n=14
+        zl=mc.z;low_=[i for i in loop if abs(c.co[i].x-mc.x)<lx*.4 and c.delta['open'][i][2]<-.01];up_=[i for i in loop if abs(c.co[i].x-mc.x)<lx*.4 and i not in low_];jw=lambda k,g:sum((Vector(c.delta[k][i]) for i in g),Vector())/max(1,len(g))
+        for z0,z1,low in((zl-.0020,zl+.010,0),(zl-.0100,zl+.0012,1)):
+            b0=len(V);n=14;wd=.70 if low else .86
             for i in range(n+1):
                 a=(i/n-.5)*2.3
                 for z in(z0,z1):
-                    q=Vector((math.sin(a)*lx*.95,lipy+.0125+(1-math.cos(a))*lx*1.0,z));V.append(js(q-Vector((0,0,c.zmin))));N.append(js(Vector((math.sin(a)*.5,-1,.2)).normalized()));UV.append(SWX(2));SI.append([BI['head'],0,0,0]);SW.append([1,0,0,0])
-                    for k in mo: mo[k].append(tuple(js(jw(k)*.92)) if low and k=='open' else (0,0,0))
+                    q=Vector((math.sin(a)*lx*wd,mc.y+(.0085 if low else .0065)+(1-math.cos(a))*lx*1.0,z));V.append(js(q-Vector((0,0,c.zmin))));N.append(js(Vector((math.sin(a)*.5,-1,.2)).normalized()));UV.append(SWX(2));SI.append([BI['head'],0,0,0]);SW.append([1,0,0,0])
+                    for k in mo: mo[k].append(tuple(js(jw(k,low_)*(.96 if k=='open' else .5) if low else Vector((0,jw(k,up_).y,0)))))
             for i in range(n): a=b0+2*i;IX.extend([(a,a+2,a+3),(a,a+3,a+1)])
         part([p for p in c.polys if all('helper-tongue' in c.grp[i] for i in p)],lambda p:SWX(3))
         for s in 'lr':

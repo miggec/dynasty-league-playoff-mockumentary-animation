@@ -14,14 +14,4 @@ for k in range(17): # fringe falling over the forehead
 for k in range(26):
     a=lerp(1.25,math.tau-1.25,k/25);h.lock(a,.02-.2*(math.cos(a)<-.3),((math.sin(a)*.3,-math.cos(a)*.3,-.8),(math.sin(a)*.1,-math.cos(a)*.1,-1)),.04+.012*random.random(),.0115,C1,lift=.002)
 put(c,'hair',h)
-b=Hair(c);ly,lz0,lz1,lx=c.lip;ce=Vector((0,ly+.055,0)) # close beard
-for r in range(5):
-    for k in range(26):
-        a=lerp(-1.75,1.75,(k+.5*(r%2))/25);z=lerp(lz0-.004,lz0-.036,r/4)+.028*(1-math.cos(a))*(1-.12*r)+.030*ss(1.2,1.75,abs(a));d=Vector((math.sin(a),-math.cos(a),0))
-        if abs(a)<.42 and r==0: continue
-        h0=c.fbv.ray_cast(Vector((ce.x,ce.y,z))+d*.2,-d)
-        if h0[0] is None: continue
-        b.lock(0,0,((d.x*.3+random.uniform(-.3,.3),d.y*.4,-1),(d.x*.1,-d.y*.2,-1)),.0125+.004*random.random(),.0066,'#c4571f' if (k+r)%3 else '#dd7430',lift=.0008,n=4,root=(h0[0],h0[1]),th=.6)
-for s in(1,-1):
-    for k in range(6): x=s*(.004+.0065*k);h0=c.fbv.ray_cast(Vector((x,-1,lz1+.0045-.0008*k)),Vector((0,1,0)));b.lock(0,0,((s*.6,-.3,-.6),(s*.7,.1,-1)),.016+.002*k,.0045,'#c4571f' if k%2 else '#dd7430',lift=.001,n=4,root=(h0[0],h0[1]),th=.6)
-c.beard(b,{'#c4571f':6,'#dd7430':7});specs(c,.0225);c.write()
+specs(c,.0225);c.write()
