@@ -57,7 +57,7 @@ python3 tools/mknext.py
 node tools/smoke.js
 ```
 
-`mknext.py` writes `2026/next.html`, which the scripts open. `smoke.js` draws every part of the film and lists errors. `tools/jerk_all.sh` looks for limbs that jump between frames, `tools/nsheet.js` makes a contact sheet of any chapter, `tools/voice.js` checks that the bunker recording plays after a pause, a skip and a rewatch, and `tools/mats.js` checks that every scene can be cleared from memory.
+`mknext.py` writes `2026/next.html`, which the scripts open. `smoke.js` draws every part of the film and lists errors. `tools/jerk_all.sh` looks for limbs that jump between frames, `tools/nsheet.js` makes a contact sheet of any chapter, `tools/voice.js` checks that the bunker recording plays after a pause, a skip and a rewatch, and `tools/mats.js` checks that every scene can be cleared from memory. `tools/ios.js` checks the iPhone sound fixes against a stand-in for iOS.
 
 ## Credits
 

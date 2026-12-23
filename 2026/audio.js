@@ -3,7 +3,7 @@ const Snd = (() => {
   let ac, master, music, fx, rainG, noise, mode = null, step = 0, next = 0, timer, muted = false;
   const f = m => 440 * Math.pow(2, (m - 69) / 12);
   function init() {
-    if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac) return; session(); ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (want && ac.state !== 'running') wakeUp(); };
     const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 5; master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(cp); cp.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // a small room
@@ -71,6 +71,19 @@ const Snd = (() => {
     whinny: t => tone(t, 81, 1, { w: 'sawtooth', to: 66, v: .1, lp: 2400, sus: 1, vib: 260, vr: 13, out: fx }),
     splash: t => hiss(t, 1, { type: 'bandpass', f: 1300, to: 500, v: .7, at: .02, out: fx })
   };
+  // iPhones and iPads silence web audio when the ring switch is on silent, unless the page says it is playing media, as a video would.
+  // Newer iOS has a setting for that. On older iOS, a silent looping sound beside the film does the same job.
+  let want = false, quiet = null;
+  function session() {
+    if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; return; } catch { } }
+    if (!window.CSS?.supports?.('-webkit-touch-callout', 'none')) return;
+    const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), str = (o, x) => [...x].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); b.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); str(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+    quiet = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); quiet.loop = true; quiet.setAttribute('playsinline', '');
+  }
+  // start the sound, or restart it after a call, a locked screen or another app has taken it away
+  function wakeUp() { if (!ac || !want) return; if (quiet && quiet.paused) quiet.play().catch(() => { }); if (ac.state !== 'running') ac.resume().catch(() => { }); }
+  for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, wakeUp);
   // The bunker recording. The film asks for it every frame with the time it should be at, so it starts in the right place after a skip, a replay or a
   // slow download, and it reports the time actually being heard, so the picture can follow the voice.
   const VO = {}; let vs = null; const tried = {};
@@ -82,7 +95,7 @@ const Snd = (() => {
       const s = ac.createBufferSource(), g = ac.createGain(), q = ac.currentTime + .03; s.buffer = b; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(1.25, q + .03); s.connect(g); g.connect(master); s.start(q, at); vs = { n, s, g, t0: q - at }; return at; },
     ready: n => !!VO[n], load() { for (const n of ['downfall']) fetchVoice(n); },
     hush: drop,
-    play() { init(); this.load(); ac.resume(); }, pause() { ac && ac.suspend(); },
+    play() { want = true; init(); wakeUp(); this.load(); }, pause() { want = false; ac && ac.suspend(); quiet && quiet.pause(); },
     music(m) { if (!ac || m === mode) return; mode = m; step = 0; next = ac.currentTime + .06; newBus(); },
     rain(v) { if (ac) rainG.gain.setTargetAtTime(v * .3, ac.currentTime, .5); },
     fx(n) { if (ac && X[n]) X[n](ac.currentTime + .01); },
