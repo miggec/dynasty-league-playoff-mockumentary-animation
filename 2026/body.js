@@ -39,7 +39,7 @@ function drive(b, R) {
     const q = s === 'L' ? 1 : -1, A = b['arm' + s], c = b['clav' + s]; vd.set(0, -1, 0).applyQuaternion(A.quaternion); const up = ss(-.45, 1, vd.y), fw = vd.z * (1 - Math.abs(vd.y)); c.rotation.set(0, -q * fw * .32, q * (up * .5 - .02)); vc.copy(R['arm' + s]).sub(R['clav' + s]).applyQuaternion(c.quaternion).add(R['clav' + s]); A.position.copy(vc); b['uarm' + s].position.copy(vc);
     part(b['uarm' + s].quaternion, A.quaternion, .35); part(b['fore1' + s].quaternion, b['fore' + s].quaternion, .4); part(b['leg1' + s].quaternion, b['leg' + s].quaternion, .4);
     const f1 = b['f1' + s].rotation.z, f2 = b['f2' + s].rotation.z; 'impk'.split('').forEach((f, i) => { const k = .86 + i * .07; b[f + 'a' + s].rotation.set((i - 1.3) * -.07 * (1 - Math.min(1, Math.abs(f1))), 0, f1 * k); b[f + 'b' + s].rotation.z = f2 * k; b[f + 'c' + s].rotation.z = f2 * .62; });
-    const t = b['th' + s].rotation; b['thb' + s].rotation.set(t.x * .4, 0, t.z * .5); b['thc' + s].rotation.set(t.x * .4, 0, t.z * .7);
+    const t = b['th' + s].rotation, fist = ss(.55, 1, Math.abs(f1) / 1.5); b['thb' + s].rotation.set(lerp(t.x * .4, .40, fist), 0, t.z * .5 * (1 - fist)); b['thc' + s].rotation.set(lerp(t.x * .4, .60, fist), 0, t.z * .7 * (1 - fist)); // in a fist the thumb folds across the front of the fingers
   }
 }
 // Elbows. Poses and reaches say where a hand goes; this decides where the elbow can be. It swings the elbow around the line from shoulder to hand
