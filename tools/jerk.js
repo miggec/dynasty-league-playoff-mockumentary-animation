@@ -1,5 +1,5 @@
 // node jerk.js "Chapter prefix" [threshold m] : flag limbs that pop between frames (1/60 s) while on screen and no cut happens
-const ROOT = require('path').resolve(__dirname, '..') + '/';
+const ROOT = require('path').resolve(__dirname, '../2026') + '/';
 const { chromium } = require('playwright'); (async () => { const [, , only, th = '.05'] = process.argv;
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 160, height: 90 } }); p.on('pageerror', e => console.log('ERR', e.message)); await p.route(/fonts\.g/, r => r.abort());
   await p.goto('file://' + ROOT + 'next.html'); await p.waitForTimeout(200);

@@ -1,5 +1,5 @@
 // node sheet.js out.png cols WxH chapterName|* t1,t2,... (chapter-relative)
-const ROOT = require('path').resolve(__dirname, '..') + '/';
+const ROOT = require('path').resolve(__dirname, '../2026') + '/';
 const { chromium } = require('playwright'); (async () => { const [, , out, cols, wh, name, ts] = process.argv, [w, h] = wh.split('x').map(Number); process.on('uncaughtException', e => { console.log('FAIL', e.message.slice(0, 600)); process.exit(1); });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] }); const p = await b.newPage({ viewport: { width: w, height: h } }); p.on('console', m => /deprec|GPU stall|ERR_|AudioContext|net::/.test(m.text()) || console.log('LOG', m.text().slice(0, 700))); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').slice(0, 500))); await p.route(/fonts\.g/, r => r.abort());
   await p.goto('file://' + ROOT + 'next.html'); await p.waitForTimeout(250); const fs = require('fs'), dir = out + '.d'; fs.mkdirSync(dir, { recursive: true }); fs.readdirSync(dir).forEach(f => fs.unlinkSync(dir + '/' + f)); let i = 0;

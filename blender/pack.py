@@ -26,4 +26,4 @@ B=sub(B);H=sub(H);fix(B,lambda f:0);nh=len(H);fix(H,lambda f:min(30,round(f*2/(4
 print('first frames differ by',np.abs(B[0]-H[0]).max())
 lo=P.reshape(-1,3).min(0);sp=float((P.reshape(-1,3).max(0)-lo).max());Q=np.round((P-lo)/sp*65535).astype(np.uint16)
 d=dict(nx=72,nz=60,lo=[round(float(x),5) for x in lo],sp=round(sp,6),clips=dict(fold=[0,len(B)],hand=[len(B),len(H)]),b=base64.b64encode(Q.tobytes()).decode())
-p=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'cast','')+'sheet.js';open(p,'w').write('const SHEET='+json.dumps(d,separators=(',',':'))+';\n');print(os.path.getsize(p)//1024,'KB',d['clips'],'lo',lo,'hi',P.reshape(-1,3).max(0))
+p=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'2026','cast','')+'sheet.js';open(p,'w').write('const SHEET='+json.dumps(d,separators=(',',':'))+';\n');print(os.path.getsize(p)//1024,'KB',d['clips'],'lo',lo,'hi',P.reshape(-1,3).max(0))

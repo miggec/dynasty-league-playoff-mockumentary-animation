@@ -5,7 +5,7 @@ import bmesh,random,json,base64,numpy as np
 from mathutils.bvhtree import BVHTree
 from mathutils import noise
 S=bpy.context.scene;D=bpy.data
-OUT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'cast','');os.makedirs(OUT,exist_ok=True)
+OUT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'2026','cast','');os.makedirs(OUT,exist_ok=True)
 lerp=lambda a,b,t:a+(b-a)*t
 clamp=lambda v,a=0.,b=1.:max(a,min(b,v))
 def ss(a,b,t): t=clamp((t-a)/(b-a));return t*t*(3-2*t)

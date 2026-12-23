@@ -1,7 +1,7 @@
 """Bevelled props and sets modelled in Blender, exported as palette-coloured meshes (page axes: x right, y up, z towards camera)."""
 import bpy,bmesh,math,json,base64,sys,os,numpy as np,random
 from mathutils import Vector,Matrix,Euler
-S=bpy.context.scene;D=bpy.data;OUT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'cast','')
+S=bpy.context.scene;D=bpy.data;OUT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'2026','cast','')
 for o in list(D.objects): D.objects.remove(o)
 OBJ=[];CUR=['main']
 def grp(n): CUR[0]=n

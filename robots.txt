@@ -1,0 +1,13 @@
+# Nothing here is for search engines.
+# These fetch the title and picture when someone pastes a link into a chat.
+User-agent: facebookexternalhit
+User-agent: WhatsApp
+User-agent: Twitterbot
+User-agent: Slackbot
+User-agent: Discordbot
+User-agent: TelegramBot
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: *
+Disallow: /

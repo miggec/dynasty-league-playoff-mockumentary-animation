@@ -1,5 +1,5 @@
 // node smoke.js : build and draw every part of next.html at 3 moments, list errors
-const ROOT = require('path').resolve(__dirname, '..') + '/';
+const ROOT = require('path').resolve(__dirname, '../2026') + '/';
 const { chromium } = require('playwright'); (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] }); const p = await b.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').slice(0, 300))); await p.route(/fonts\.g/, r => r.abort());
   await p.goto('file://' + ROOT + 'next.html'); await p.waitForTimeout(300);

@@ -1,5 +1,5 @@
 #!/bin/bash
-# rebuild every character into ../cast (set PY to a Python 3 with the bpy package and the MPFB add-on)
+# rebuild every character into ../2026/cast (set PY to a Python 3 with the bpy package and the MPFB add-on)
 cd "$(dirname "$0")"; mkdir -p work; export PY=${PY:-python3}
 run(){ timeout 200 $PY $1 $2 > work/log_$3.txt 2>&1; grep -h "WROTE\|Error\|assert" work/log_$3.txt | cut -c1-130 || tail -3 work/log_$3.txt; }
 export -f run

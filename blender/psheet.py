@@ -63,4 +63,4 @@ for it in range(3):
 print('crossing',len(BVHTree.FromPolygons(A.tolist(),FA).overlap(T)))
 C[0]=A;C=np.concatenate([C[:-1:2],C[-1:]]);P=np.stack([C[...,0],C[...,2],-C[...,1]],-1);lo=P.reshape(-1,3).min(0);sp=float((P.reshape(-1,3).max(0)-lo).max());Q=np.round((P-lo)/sp*65535).astype(np.uint16)
 d=dict(nx=NX,nz=NZ,lo=[round(float(x),5) for x in lo],sp=round(sp,6),clips=dict(drop=[0,len(C)]),b=base64.b64encode(Q.tobytes()).decode())
-p=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'cast','')+'patient.js';open(p,'w').write('const PSHEET='+json.dumps(d,separators=(',',':'))+';\n');print(os.path.getsize(p)//1024,'KB',lo,P.reshape(-1,3).max(0));sys.stdout.flush();os._exit(0)
+p=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'2026','cast','')+'patient.js';open(p,'w').write('const PSHEET='+json.dumps(d,separators=(',',':'))+';\n');print(os.path.getsize(p)//1024,'KB',lo,P.reshape(-1,3).max(0));sys.stdout.flush();os._exit(0)
