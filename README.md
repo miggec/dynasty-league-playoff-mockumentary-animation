@@ -1,6 +1,6 @@
 # dynasty-league-playoff-mockumentary-animation
 
-An animated recap of a ten-team fantasy football season, and of one manager missing the playoffs again. It runs 11:31 over 19 chapters, drawn live in the browser with three.js. The characters, clothes and props were made in Blender.
+An animated recap of a ten-team fantasy football season, and of one manager missing the playoffs again. It runs 13:03 over 23 chapters, in week order, drawn live in the browser with three.js. The characters, clothes and props were made in Blender.
 
 ## Watch it
 
@@ -17,7 +17,9 @@ Then go to http://localhost:8000. Opening `index.html` straight from disk also w
 | Path | What it is |
 | --- | --- |
 | `index.html` | The page, the player controls and the loader |
-| `ch1.js` to `ch4.js`, `autopsy.js` | The scenes |
+| `ch1.js` to `ch4.js`, `autopsy.js`, `bunker.js`, `recap.js` | The scenes. `bunker.js` starts with the bunker scene's subtitles, and `recap.js` holds the season card, the Witching Hour, the draft board and the Tom Bowl tally |
+| `pics.js` | Two pictures: the Dynasty Warriors 2 box art and the photo in the locket |
+| `lips.js` | Mouth shapes timed to the bunker recording |
 | `order.js` | The running order |
 | `film.js`, `stage.js`, `extras.js`, `season.js` | Cameras, captions, on-screen graphics, the league table |
 | `body.js`, `actors.js`, `horse.js`, `act.js`, `smooth.js` | Characters, poses, football plays and motion blending |
@@ -50,8 +52,8 @@ python3 tools/mknext.py
 node tools/smoke.js
 ```
 
-`mknext.py` writes `next.html`, which the scripts open. `smoke.js` draws every part of the film and lists errors. `tools/jerk_all.sh` looks for limbs that jump between frames, and `tools/nsheet.js` makes a contact sheet of any chapter.
+`mknext.py` writes `next.html`, which the scripts open. `smoke.js` draws every part of the film and lists errors. `tools/jerk_all.sh` looks for limbs that jump between frames, `tools/nsheet.js` makes a contact sheet of any chapter, `tools/voice.js` checks that the bunker recording plays after a pause, a skip and a rewatch, and `tools/mats.js` checks that every scene can be cleared from memory.
 
 ## Credits
 
-An affectionate parody made for one fantasy league. Not affiliated with the NFL, its teams, Sleeper, Dan Campbell, or the makers of Downfall or Only Fools and Horses. The bunker scene's audio comes from a Downfall parody on Newgrounds and belongs to its owners. three.js is under the MIT licence.
+An affectionate parody made for one fantasy league. Not affiliated with the NFL, its teams, Sleeper, Dan Campbell, or the makers of Downfall or Only Fools and Horses. The bunker scene's audio comes from the film Downfall, the box art from Dynasty Warriors 2, and the locket photo is of Dan Campbell. Each belongs to its owners. three.js is under the MIT licence.

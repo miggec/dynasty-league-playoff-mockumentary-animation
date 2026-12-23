@@ -44,6 +44,8 @@ const Snd = (() => {
     thunder: t => { hiss(t, 2.8, { type: 'lowpass', f: 420, to: 70, v: .95, at: .03, out: fx }); hiss(t + .25, 2.2, { type: 'lowpass', f: 200, v: .6, at: .1, out: fx }); },
     stamp: t => { tone(t, 45, .2, { w: 'sine', to: 30, glide: .06, v: .8, dec: .07, out: fx }); hiss(t, .08, { type: 'bandpass', f: 2400, v: .5, out: fx }); },
     whoosh: t => hiss(t, .5, { type: 'bandpass', f: 500, to: 3800, v: .32, at: .12, q: 1.4, out: fx }),
+    slate: t => { X.whoosh(t); X.hit(t + .26); for (const n of [38, 45, 50]) tone(t + .26, n, 1.2, { w: 'sawtooth', v: .1, lp: 900, env: 2, dec: .35, out: fx }); hiss(t + 2.12, .2, { type: 'bandpass', f: 700, to: 5200, v: .25, q: 1.2, out: fx }); },
+    growl: t => { for (let i = 0; i < 22; i++) tone(t + i * .042, 38 + 5 * Math.sin(i * .5) + (i % 2), .06, { w: 'sawtooth', v: .3 * Math.sin((i + 1) / 23 * PI), lp: 900, dec: .04, out: fx }); hiss(t, .95, { type: 'bandpass', f: 420, to: 900, v: .5, at: .2, q: 1.5, out: fx }); },
     glint: t => { for (const [i, n] of [96, 100, 103].entries()) tone(t + i * .05, n, 1, { w: 'sine', v: .07, dec: .3, out: fx }); },
     strum: t => { for (const [i, n] of [40, 47, 52, 56, 59, 64].entries()) tone(t + i * .018, n, 2, { w: 'sawtooth', v: .13, lp: 1700, env: 2, dec: .5, out: fx }); X.boom(t + .06); },
     zap: t => { for (let i = 0; i < 6; i++) hiss(t + i * .05, .05, { type: 'bandpass', f: 2600 + Math.random() * 3000, v: .3, q: 4, out: fx }); tone(t, 40, .5, { w: 'sawtooth', v: .12, lp: 900, out: fx }); },

@@ -1,9 +1,24 @@
 /* Film grammar: chapters, shots, choreography, on-screen graphics, small sets. */
 const FILM = []; let W = 1280; const H = 720;
 // chapter(name, {rain, caps:[[from,to,text,who?]], cues:[[t,'fx'|'music'|'say',name]], parts:[[length, make]]}); make(w) builds a world and returns frame(t, g, len)
-function chapter(name, o) { let a = 0; o.parts = o.parts.map(([d, m]) => { const p = { t0: a, dur: d, make: m, w: null }; a += d; return p; }); FILM.push({ name, dur: a, rain: 0, cues: [], caps: [], ...o }); }
+function chapter(name, o) {
+  if (o.slate) { const D = SLATE, m = q => [q[0] + D, ...q.slice(1)]; o = { ...o, cut: 1, parts: [[D, slate(...o.slate)], ...o.parts], caps: (o.caps || []).map(c => [c[0] + D, c[1] + D, ...c.slice(2)]), cues: [[0, 'fx', 'slate'], ...(o.cues || []).map(m)] }; }
+  let a = 0; o.parts = o.parts.map(([d, m]) => { const p = { t0: a, dur: d, make: m, w: null }; a += d; return p; }); FILM.push({ name, dur: a, rain: 0, cues: [], caps: [], ...o }); }
+// the same world as another part, entered `from` seconds in
+const clip = ([, mk], from, to) => [to - from, w => { const f = mk(w); return (t, g, d) => f(t + from, g, d); }];
+// the card that opens a scene and says what it is: when, what kind, and who
+const SLATE = 2.3;
+function slate(week, kind, title, ids = [], c = '#e0202c') { return w => {
+  const P2 = ids.map((id, i) => { const p = w.add(new Person(id)); p.i = i; if (id === 'okeefe') stickIn(p); return p; }), n = P2.length, X = n === 1 ? [1.0] : n === 2 ? [-1.12, 1.12] : [-1.45, 0, 1.45]; w.add(skyDome({ top: '#07080d', mid: shade(c, -.55), low: shade(c, -.15), cloud: .25, cloudC: c }));
+  const ST = P({ A: [6, 12, 0], E: 22, G: .7, C: [-5, 0, 0], N: [-3, 0, 0], T: [3, 12, 0] });
+  return (t, g, d) => { Stage.reset(); light({ dir: [-3, 6, 7], sun: '#fff4e4', k: 2, a: 1.05, sky: '#8a94c0', span: 5 }); U.rim.value.set(c); U.rimAmt.value = 1.4; const e = out3(t / .5), wd = wide();
+    P2.forEach((p, i) => { p.sg = REST1; const s = n === 1 ? 1 : X[i] < 0 ? -1 : 1, x = X[i] * (wd ? 1 : .62) + (n === 3 && i === 1 ? 0 : s * (1 - e) * 3); p.at(n === 1 && !wd ? 0 : x, 0, n === 3 && i === 1 ? -.5 : 0, n === 2 ? -s * .5 : n === 1 ? -.35 : -s * .25).pose(breathe(ST, t + i * 2)).face({ brow: .7, mouth: 'flat', open: .9, gx: n === 2 ? -s * .4 : 0 }, t); });
+    const hs = P2.length ? Math.max(...P2.map(p => p.wp('head')[('y')])) : 1.7; shoot([0, hs - .28, 3.5 - .12 * t], [0, hs - .36, 0], wd ? 34 : 42, 0, .003, t);
+    const y = H * (wd ? .73 : .70), k = out3((t - .08) / .3), q = out3((t - .2) / .3); g.save(); g.transform(1, -.045, 0, 1, 0, H * .022); g.fillStyle = INK; g.fillRect(-20 - (1 - k) * W * 1.2, y - 78, W * 1.1, 176); g.fillStyle = c; g.fillRect(-20 + (1 - q) * W * 1.2, y - 88, W * 1.1, 10); g.fillRect(-20 - (1 - q) * W * 1.2, y + 98, W * 1.1, 10); g.restore();
+    const ww = wd ? 268 : 230; g.save(); g.translate(W / 2, y - 100); g.rotate(-.045); g.globalAlpha = lin(.2, .35, t); g.fillStyle = c; g.fillRect(-ww / 2, -27, ww, 50); txt(g, week, 0, 0, 38, { f: SA, c: '#fff', max: ww - 24 }); g.restore(); if (t > .26) { slam(g, kind, W / 2, y - 8, wd ? 112 : 76, t - .26, { rot: -.045, skew: -.1, sw: 14, grow: .02 }); txt(g, title, W / 2, y + 66, wd ? 38 : 32, { f: SA, c: '#ffe27a', rot: -.045, a: lin(.45, .65, t), max: W * .88 }); }
+    if (t < .16) whiteout(g, t, .16, c); if (t > d - .14) { g.save(); g.fillStyle = '#fff'; g.globalAlpha = (t - d + .14) / .14; g.fillRect(-9, -9, W + 18, H + 18); g.restore(); } }; }; }
 const live = []; // worlds currently built
-function world(p) { if (!p.w) { const s = new T3.Scene(), w = { s, add: (...k) => { k.forEach(x => s.add(x.root || x.g || x)); return k[0]; } }; p.w = w; w.frame = p.make(w); } const i = live.indexOf(p); if (i >= 0) live.splice(i, 1); live.push(p); while (live.length > 3) { const q = live.shift(); q.w.s.traverse(m => { m.geometry?.dispose(); m.skeleton?.dispose(); [].concat(m.material || []).forEach(x => { x.map?.dispose(); x.dispose(); }); }); q.w = null; } return p.w; }
+function world(p) { if (!p.w) { const s = new T3.Scene(), w = { s, add: (...k) => { k.forEach(x => s.add(x.root || x.g || x)); return k[0]; } }; p.w = w; w.frame = p.make(w); } const i = live.indexOf(p); if (i >= 0) live.splice(i, 1); live.push(p); while (live.length > 3) { const q = live.shift(); q.w.s.traverse(m => { m.geometry?.dispose(); m.skeleton?.dispose(); [].concat(m.material || []).forEach(x => { x.map?.dispose(); x.dispose?.(); }); }); q.w = null; } return p.w; }
 const shots = (t, end, ...S) => { let i = 0; while (i < S.length - 1 && t >= S[i + 1][0]) i++; const a = S[i][0], b = S[i + 1]?.[0] ?? end; S[i][1](t - a, (t - a) / (b - a), b - a); };
 const L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 const dolly = (p0, p1, l0, l1, u, f0 = 35, f1 = f0, roll = 0, sh = .012, t = 0) => { const e = ss(0, 1, u); return shoot(L3(p0, p1, e), L3(l0, l1, e), lerp(f0, f1, e), roll, sh, t); };

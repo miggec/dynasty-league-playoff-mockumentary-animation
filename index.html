@@ -54,7 +54,7 @@ dialog button{color:var(--ink);position:sticky;float:right;top:0;background:#d9d
 table{width:100%;border-collapse:collapse;font:500 21px/1.25 "Saira Extra Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
 th{text-align:left;font-weight:500;color:#5c5a54}td,th{padding:7px 8px 7px 0;border-bottom:1px solid #c9c2b1;vertical-align:top}
 td:nth-child(n+3):not(.l),th:nth-child(n+3):not(.l){text-align:right}
-tr.cut td{border-bottom:4px solid var(--red)}tr.g td{background:#d5e2fb;font-weight:800}
+tr.cut td{border-bottom:4px solid var(--red)}dt{font:800 21px/1.2 "Saira Extra Condensed","Arial Narrow",sans-serif;margin-top:14px}dd{margin:2px 0 0}
 dialog li{margin:7px 0}dialog small{font-size:14px;color:#5c5a54}
 @media(max-aspect-ratio:1/1){
  #app{justify-content:flex-start}
@@ -100,19 +100,29 @@ dialog li{margin:7px 0}dialog small{font-size:14px;color:#5c5a54}
   <p>Pulled from the league's Sleeper records on 23 December 2026.</p>
   <h3>Final standings</h3>
   <table><thead><tr><th>#</th><th>Manager</th><th>Record</th><th>Points for</th><th>Against</th></tr></thead><tbody id="st"></tbody></table>
-  <h3>George, by season</h3>
-  <table><thead><tr><th>Year</th><th>Finish</th><th>Record</th><th class="l">Final week</th></tr></thead><tbody id="gh"></tbody></table>
-  <h3>The fine print</h3>
-  <ul>
-    <li>In 2021, 2025 and 2026, replaying the last week with a George win puts him in the playoffs each time. In 2025 that's on points scored, ahead of Phil.</li>
-    <li>The close games use the real NFL plays, in order, scored with this league's settings. The totals on screen are the real running scores.</li>
-    <li>Week 8 includes a two-point stat correction to Baker Mayfield, applied before Monday's game.</li>
-    <li>Nix and Jeanty scored 42.54 for Tommy in Week 15. Tommy won by 22.74.</li>
-    <li>Jackson and Maye have yet to score a point for George. He bought both of them injured, for 2027.</li>
-    <li>Miguel's Week 1 score of 86.10 was the ninth-best of ten. He won, because Rosen was tenth.</li>
-    <li>Miguel holds 18 picks across 2027 to 2029, seven of them first-rounders. The next most first-rounders is O'Keefe, with four. One of those is George's.</li>
-    <li>Rosen's Week 11 lineup and Miguel's Week 13 lineup were the only perfect ones of the season.</li>
-  </ul>
+  <h3>Behind each scene</h3>
+  <dl>
+    <dt>How the film is built</dt><dd>Scenes run in week order. Every score, record, trade and league position comes from Sleeper. The plays in the close games are the real NFL plays, in order, scored with this league's settings.</dd>
+    <dt>Week 1: high hopes</dt><dd>Miguel 86.10, Rosen 77.78. Those were the two lowest scores of the week, and they happened to be playing each other.</dd>
+    <dt>Week 2: the experiment</dt><dd>Ben 165.82, Miguel 63.96. The 101.86-point margin was the biggest of the season.</dd>
+    <dt>The Witching Hour</dt><dd>The four games decided by less than two points: 0.86, 0.48, 1.66 and 0.72. That is 3.72 points in total.</dd>
+    <dt>Week 5: overtime</dt><dd>Ben 152.08, Tommy 151.22. Josh Allen and Kyren Williams were in the same Monday night game.</dd>
+    <dt>Week 6: the longest quarter</dt><dd>Aaron 84.62, Fiely 84.14. George Kittle put Aaron 0.48 ahead with 25 minutes left, and nobody involved scored again.</dd>
+    <dt>Week 8: the teabag</dt><dd>George 125.72, Aaron 119.66. The total includes a two-point stat correction to Baker Mayfield, made before Monday's game.</dd>
+    <dt>Week 8: wide open</dt><dd>Fiely 108.84, Miguel 107.18. Luther Burden needed 1.67 points and was not thrown to in the last 28 minutes.</dd>
+    <dt>Week 10: the replay</dt><dd>Rosen 104.74, Miguel 104.02. Tre’ Harris’s 31-yard catch was ruled incomplete, then overturned.</dd>
+    <dt>Weeks 9 to 11: fire sale</dt><dd>Miguel traded away Higgins, Barkley and Burden. He holds 18 picks across 2027 to 2029, seven of them first-rounders.</dd>
+    <dt>Week 11: the Tom Bowl</dt><dd>Fiely has won all four: 111.20–54.50 and 134.58–65.64 in 2025, 106.58–74.88 and 117.62–103.00 in 2026.</dd>
+    <dt>Week 11: the deal</dt><dd>Bo Nix and Ashton Jeanty went to Tommy for Drake Maye and a 2028 second-rounder on 20 November. Lamar Jackson had arrived eight days earlier.</dd>
+    <dt>Weeks 11 to 14: the streaks</dt><dd>Phil went from 8–2 to 8–6. Ben went from 6–4 to 10–4, beating Miguel, Rosen, Fiely and Tommy.</dd>
+    <dt>Week 14: the thing in the mine</dt><dd>Nelms was 13–1, with one loss: 119.94 to Fiely's 174.80 in Week 5.</dd>
+    <dt>Week 14: the tank</dt><dd>Miguel's 175.42 was the highest score of the season. The draft board ranks the six teams outside the playoffs after Week 14 by max PF, the most points they could have scored with perfect lineups. Lowest picks first.</dd>
+    <dt>Week 14: the race</dt><dd>Phil, Tommy and George were all 8–6, with two places left.</dd>
+    <dt>Week 15: the decider</dt><dd>Tommy 135.02, George 112.28. Nix and Jeanty scored 42.54 for Tommy, who won by 22.74.</dd>
+    <dt>The case of George</dt><dd>The X-rays show his six finishes. In 2021, 2025 and 2026 a win in the last week would have put him in the playoffs. The bear is Aaron, who beat him in 2025.</dd>
+    <dt>Epilogue</dt><dd>George's 2027 picks: the first belongs to O'Keefe, the second and third to Fiely, and the fourth to Tommy.</dd>
+  </dl>
+
   <p><small>An affectionate parody made for one fantasy league. Not affiliated with the NFL, its teams, Sleeper, Dan Campbell, or the makers of Downfall or Only Fools and Horses.</small></p>
 </dialog>
 <script src="three.min.js"></script>
@@ -122,6 +132,7 @@ dialog li{margin:7px 0}dialog small{font-size:14px;color:#5c5a54}
 <script src="people.js"></script>
 <script src="world.js"></script>
 <script src="film.js"></script>
+<script src="pics.js"></script>
 <script src="extras.js"></script>
 <script src="body.js"></script>
 <script src="actors.js"></script>
@@ -133,6 +144,7 @@ dialog li{margin:7px 0}dialog small{font-size:14px;color:#5c5a54}
 <script src="stage.js"></script>
 <script src="ch1.js"></script>
 <script src="ch2.js"></script>
+<script src="recap.js"></script>
 <script src="ch3.js"></script>
 <script src="ch4.js"></script>
 <script src="lips.js"></script>
@@ -192,8 +204,7 @@ dialog li{margin:7px 0}dialog small{font-size:14px;color:#5c5a54}
   addEventListener('keydown', e => { if ($('receipts').open || e.target.closest('select,button') && (e.key === ' ' || e.key === 'Enter')) return; const k = e.key.toLowerCase(); if (k === ' ' || k === 'k') { e.preventDefault(); toggle(); } else if (k === 'arrowright' && started) { e.preventDefault(); seek(T + 5); } else if (k === 'arrowleft' && started) { e.preventDefault(); seek(T - 5); } else if (k === 'n') hop(1); else if (k === 'p') hop(-1); else if (k === 'm') mute(); else if (k === 'f') full(); wake(); });
   addEventListener('pointermove', wake); addEventListener('resize', size); document.addEventListener('visibilitychange', () => document.hidden && playing && stop());
   const ST = [['Nelms', '13–2', '1967.18', '1505.70'], ['Ben', '10–5', '1920.50', '1607.02'], ['Phil', '9–6', '1969.86', '1725.40'], ['Tommy', '9–6', '1844.56', '1725.62'], ['George', '8–7', '1841.94', '1789.46'], ['Fiely', '7–8', '1699.00', '1768.12'], ['Miguel', '6–9', '1554.44', '1744.50'], ['Rosen', '6–9', '1513.36', '1658.66'], ['Aaron', '5–10', '1404.48', '1832.88'], ["O'Keefe", '2–13', '1348.44', '1706.40']];
-  $('st').innerHTML = ST.map((r, i) => `<tr class="${i === 3 ? 'cut' : i === 4 ? 'g' : ''}"><td>${i + 1}</td>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
-  $('gh').innerHTML = [['2021', '9th', '5–9', 'Lost 82.66 to 167.34. A win was enough.'], ['2022', '10th', '4–10', 'Lost 97.76 to 157.64'], ['2023', '9th', '3–12', 'Won, too late'], ['2024', '8th', '5–10', 'Lost 110.28 to 134.18'], ['2025', '6th', '6–9', 'Lost 103.54 to 116.92, to Aaron. A win was enough.'], ['2026', '5th', '8–7', 'Lost 112.28 to 135.02, to Tommy. A win was enough.']].map(r => `<tr>${r.map((c, i) => `<td${i === 3 ? ' class="l"' : ''}>${c}</td>`).join('')}</tr>`).join('');
+  $('st').innerHTML = ST.map((r, i) => `<tr class="${i === 3 ? 'cut' : ''}"><td>${i + 1}</td>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
   const LEN = $('len').textContent, GO = $('go').innerHTML;
   // load the cast in the background, a few at a time, with the button showing how far along it is
   function load() {
