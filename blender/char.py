@@ -393,7 +393,7 @@ class Char:
                 a=(i/n-.5)*2.3
                 for z in(z0,z1):
                     q=Vector((math.sin(a)*lx*wd,mc.y+(.0085 if low else .0065)+(1-math.cos(a))*lx*1.0,z));V.append(js(q-Vector((0,0,c.zmin))));N.append(js(Vector((math.sin(a)*.5,-1,.2)).normalized()));UV.append(SWX(2));SI.append([BI['head'],0,0,0]);SW.append([1,0,0,0])
-                    for k in mo: mo[k].append(tuple(js(jw(k,low_)*(.96 if k=='open' else .5) if low else Vector((0,jw(k,up_).y,0)))))
+                    for k in mo: mo[k].append(tuple(js(jw(k,low_)*{'open':.96,'grit':0,'snarl':.3,'smile':.6}.get(k,1.05) if low else Vector((0,jw(k,up_).y,0)))))
             for i in range(n): a=b0+2*i;IX.extend([(a,a+2,a+3),(a,a+3,a+1)])
         part([p for p in c.polys if all('helper-tongue' in c.grp[i] for i in p)],lambda p:SWX(3))
         for s in 'lr':

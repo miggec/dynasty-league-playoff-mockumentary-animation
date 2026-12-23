@@ -135,6 +135,8 @@ dialog li{margin:7px 0}dialog small{font-size:14px;color:#5c5a54}
 <script src="ch2.js"></script>
 <script src="ch3.js"></script>
 <script src="ch4.js"></script>
+<script src="lips.js"></script>
+<script src="bunker.js"></script>
 <script src="order.js"></script>
 <script src="smooth.js"></script>
 <script src="audio.js"></script>
@@ -170,9 +172,11 @@ dialog li{margin:7px 0}dialog small{font-size:14px;color:#5c5a54}
   // build and warm the next world straight after a cut, where a held frame is invisible
   function prepare(p) { const n = PARTS[PARTS.indexOf(p) + 1]; if (ahead === p || !n) return; ahead = p; if (!n.w) { frame(n, .01, spare); draw(); } slow = []; last = performance.now(); }
   function tune(dt) { slow.push(dt); if (slow.length < 50) return; const m = slow.sort((a, b) => a - b)[25]; slow = []; if (m > .026 && q > .45) { q *= .8; if (q < .7) Stage.quality = 1; if (q < .52) Stage.quality = 0; res(); } }
-  function sync() { const s = sceneAt(T), l = T - s.t0; let m = 'silence'; for (const k of FILM) { if (k.t0 > T) break; for (const c of k.cues) if (c[1] === 'music' && k.t0 + c[0] <= T + .01) m = c[2]; } Snd.hush(); Snd.music(m); Snd.rain(s.rain); cur = s; }
-  function cues(a, b) { for (const s of FILM) if (s.t0 < b && s.t0 + s.dur >= a) { if (s !== cur && b >= s.t0 && a <= s.t0) { cur = s; Snd.rain(s.rain); } for (const [t, k, v] of s.cues) { const q = s.t0 + t; if (q >= a && q < b) k === 'music' ? Snd.music(v) : k === 'say' ? Snd.say(v) : Snd.fx(v); } } }
-  function loop(now) { if (!playing) return; const raw = (now - last) / 1000, dt = Math.min(.1, raw); last = now; const a = T; T = Math.min(TOTAL, T + dt); cues(a, T); const p = draw(); tune(raw); prepare(p); if (T >= TOTAL) { stop(); $('end').hidden = false; $('again').focus({ preventScroll: true }); return; } requestAnimationFrame(loop); }
+  function sync() { const s = sceneAt(T), l = T - s.t0; let m = 'silence'; for (const k of FILM) { if (k.t0 > T) break; for (const c of k.cues) if (c[1] === 'music' && k.t0 + c[0] <= T + .01) m = c[2]; } Snd.music(m); Snd.rain(s.rain); cur = s; }
+  function cues(a, b) { for (const s of FILM) if (s.t0 < b && s.t0 + s.dur >= a) { if (s !== cur && b >= s.t0 && a <= s.t0) { cur = s; Snd.rain(s.rain); } for (const [t, k, v] of s.cues) { const q = s.t0 + t; if (q >= a && q < b) k === 'music' ? Snd.music(v) : k === 'fx' && Snd.fx(v); } } }
+  // while a recording is sounding, the picture follows it, so lips and subtitles never drift from the voice
+  function voice(dt) { const s = sceneAt(T), c = s.cues.find(c => c[1] === 'say' && T >= s.t0 + c[0] && T < s.t0 + c[0] + c[3]), at = c ? T - s.t0 - c[0] : 0, h = Snd.voice(c && c[2], at); if (h == null) return dt; const d = h - at; return Math.max(0, dt + d * .2); }
+  function loop(now) { if (!playing) return; const raw = (now - last) / 1000, dt = voice(Math.min(.1, raw)); last = now; const a = T; T = Math.min(TOTAL, T + dt); cues(a, T); const p = draw(); tune(raw); prepare(p); if (T >= TOTAL) { stop(); $('end').hidden = false; $('again').focus({ preventScroll: true }); return; } requestAnimationFrame(loop); }
   function start() { if (playing || !ready) return; if (T >= TOTAL - .05) T = 0; started = true; $('poster').hidden = $('end').hidden = true; playing = true; Snd.play(); sync(); last = performance.now(); ui(); wake(); requestAnimationFrame(loop); }
   function stop() { playing = false; Snd.pause(); ui(); wake(); }
   function seek(t) { if (!ready) return; T = clamp(t, 0, TOTAL - .01); started = true; $('poster').hidden = $('end').hidden = true; if (playing) sync(); shown = '?'; draw(); }

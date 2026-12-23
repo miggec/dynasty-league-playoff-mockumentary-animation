@@ -46,13 +46,14 @@ function drive(b, R) {
 // towards where a real one would point (down, out and back; out to the side when the hand is overhead), never lets it bend backwards, and keeps the hand where it was.
 const _e = { u: V(), h: V(), n: V(), k: V(), c: V(), y: V(), z: V(), x: V(), f: V(), m: new T3.Matrix4(), q: new T3.Quaternion(), hq: new T3.Quaternion(), fq: new T3.Quaternion(), t: new T3.Quaternion() }, ELBOW = .85;
 const elbowWay = (h, q, out) => { const up = ss(.30, .95, h.y), bk = ss(.10, .75, -h.z) * (1 - up), a = 1 - up - bk; return out.set((.50 * a + .95 * up + .75 * bk) * q, -.75 * a - .15 * up + .45 * bk, -.50 * a + .35 * up - .30 * bk).addScaledVector(h, -out.dot(h)).normalize(); };
-function elbows(b, sides = 'LR') {
+function elbows(b, sides = 'LR', twist = null) { // twist: after a reach the wrist stays straight and the forearm turns by this much; otherwise the hand keeps its direction
   for (const s of sides) {
     const q = s === 'L' ? 1 : -1, A = b['arm' + s], F = b['fore' + s], H = b['hand' + s], l1 = F.position.length(), l2 = H.position.length(), v = _e; v.u.copy(F.position).applyQuaternion(A.quaternion); v.fq.copy(A.quaternion).multiply(F.quaternion); v.h.copy(H.position).applyQuaternion(v.fq).add(v.u); v.hq.copy(v.fq).multiply(H.quaternion); const d = clamp(v.h.length(), .16, (l1 + l2) * .9985); v.h.normalize();
     v.k.set(0, 0, -1).applyQuaternion(A.quaternion); v.k.addScaledVector(v.h, -v.k.dot(v.h)); elbowWay(v.h, q, v.n); v.c.crossVectors(v.h, v.n); const a = v.k.lengthSq() < 1e-6 ? 0 : Math.atan2(v.k.dot(v.c), v.k.dot(v.n)), a2 = ELBOW * Math.sin(a) * (Math.abs(a) > PI / 2 ? Math.abs(Math.sin(a)) : 1); v.k.copy(v.n).multiplyScalar(Math.cos(a2)).addScaledVector(v.c, Math.sin(a2));
     const c = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1); v.u.copy(v.h).multiplyScalar(c * l1).addScaledVector(v.k, Math.sqrt(1 - c * c) * l1); v.f.copy(v.h).multiplyScalar(d).sub(v.u).normalize(); v.y.copy(v.u).normalize().negate(); v.z.copy(v.f).addScaledVector(v.y, -v.f.dot(v.y)); if (v.z.lengthSq() < 1e-6) v.z.copy(v.k).negate().addScaledVector(v.y, v.k.dot(v.y)); v.z.normalize(); v.x.crossVectors(v.y, v.z);
     A.quaternion.setFromRotationMatrix(v.m.makeBasis(v.x, v.y, v.z)); const ang = Math.acos(clamp(-v.f.dot(v.y), -1, 1)); F.quaternion.set(Math.sin(-ang / 2), 0, 0, Math.cos(ang / 2));
     // turning the hand is the forearm's job; the wrist only bends
+    if (twist != null) { v.q.set(0, Math.sin(twist / 2), 0, Math.cos(twist / 2)); F.quaternion.multiply(v.q); continue; }
     v.t.copy(A.quaternion).multiply(F.quaternion).invert().multiply(v.hq); if (v.t.w < 0) v.t.set(-v.t.x, -v.t.y, -v.t.z, -v.t.w); let tw = 2 * Math.atan2(v.t.y, v.t.w); if (tw > PI) tw -= TAU; if (tw < -PI) tw += TAU; const t2 = clamp(tw, -1.75, 1.75); v.q.set(0, Math.sin(t2 / 2), 0, Math.cos(t2 / 2)); F.quaternion.multiply(v.q); v.q.set(0, -Math.sin(tw / 2), 0, Math.cos(tw / 2)); H.quaternion.copy(v.q).multiply(v.t); const w = 2 * Math.acos(clamp(H.quaternion.w, -1, 1)); if (w > 1.15) H.quaternion.slerp(v.q.identity(), 1 - 1.15 / w);
   }
 }
@@ -73,12 +74,17 @@ function Actor(id, o = {}) {
 Actor.prototype = Object.create(Puppet.prototype);
 Object.assign(Actor.prototype, {
   pose(p) { const r = this.rest; this.p = p; const q = this.rest; const keep = this.rest; this.rest = [r.hips]; Puppet.prototype.pose.call(this, p); this.rest = keep; if (!this.rawArms) elbows(this.b); drive(this.b, q); return this; },
-  reach(side, tgt, w, pole, leg) { for (let i = 0; i < (leg ? 1 : 2); i++) { Puppet.prototype.reach.call(this, side, tgt, w, pole, leg); if (!leg && !this.rawArms) elbows(this.b, side); if (w != null && w < 1) break; drive(this.b, this.rest); } return this; },
+  reach(side, tgt, w = 1, pole, leg) {
+    if (w <= 0) return this; const arm = !leg && !this.rawArms, H = this.b['hand' + side], F = this.b['fore' + side], q = side === 'L' ? 1 : -1, i = q > 0 ? 18 : 32, tw = arm ? lerp(2 * Math.atan2(F.quaternion.y, F.quaternion.w), this.p[i + 1] * q, Math.min(1, w)) : 0, h0 = arm && H.quaternion.clone();
+    for (let k = 0; k < (leg ? 1 : 2); k++) { Puppet.prototype.reach.call(this, side, tgt, w, pole, leg); if (arm) { elbows(this.b, side, tw); H.rotation.set(-this.p[i + 2], 0, this.p[i + 3] * q); H.quaternion.slerp(h0, 1 - Math.min(1, w)); } if (w < 1) break; drive(this.b, this.rest); } return this;
+  },
   talk: (t, on = true) => on ? clamp(Math.abs(Math.sin(t * 11)) * .6 + Math.sin(t * 7.3) * .4) : 0,
   face(e, t) {
     const A = this.A, m = e.mouth || 'flat', br = e.brow || 0; let op = typeof e.open === 'number' ? e.open : 1; if (t != null && op > .2) { const k = (t + this.seed * .37) % 3.7; if (k < .15) op *= Math.abs(k - .075) / .075; } const base = A.lid || 0, tk = e.talk || 0, V = this.face0.morphTargetInfluences, S = (n, v) => { const i = this.mi[n]; if (i != null) V[i] = v; }, cl = clamp(1 - op + base * op, 0, 1);
     S('closeL', e.wink === 1 ? 1 : cl); S('closeR', e.wink === -1 ? 1 : cl); S('wide', clamp((op - 1) * 3 + (A.wide || 0) * clamp(op * 2 - 1), 0, 1.6)); S('brow', Math.max(0, br) * 1.35 + (A.brow0 || 0)); S('worry', Math.max(0, -br) * 1.5); S('up', (e.up || 0) * 1.2 + Math.max(0, op - 1) * 1.5);
     const Q = { flat: {}, smile: { smile: .9 }, grin: { smile: 1.2, open: .3, snarl: .25 }, smirk: { smile: .5 }, sad: { sad: 1.1 }, shout: { open: 1.25, snarl: .7, grit: .3 }, grit: { grit: 1.1, snarl: .8 }, o: { open: .55, purse: .6 }, kiss: { purse: 1.2 } }[m] || {}; for (const n of ['open', 'smile', 'sad', 'grit', 'purse', 'snarl']) S(n, Q[n] || 0); if (tk > .02) S('open', Math.max(m === 'shout' ? .5 + .9 * tk : tk * .75, 0));
+    if (e.vis) { // lip-sync read from a recording: how open, how wide (+) or round (-), how much hiss
+      const [o, w, z] = e.vis, r = e.rage || 0, on = Math.min(1, o * 2.5); S('open', o * (1 + .22 * r)); S('purse', Math.max(0, -w) * .95 * on); S('smile', Math.max(0, w) * .55 * on); S('snarl', r * (.25 + .55 * o)); S('grit', Math.max(z * .7, r * .75 * (1 - on), .25 * r * o)); S('sad', (e.sad || 0) * .7 * (1 - .6 * on)); }
     this.eyes.forEach(q => q.rotation.set(-(e.gy || 0) * .32, (e.gx || 0) * .5, 0)); const q = v => typeof v === 'number' ? Math.round(v * 10) : v, k = ['blush', 'gloom', 'sweat', 'tears', 'vein', 'tired'].map(n => q(e[n])).join() + (br > .5); if (k !== this.fkey) { this.fkey = k; paintFace(this.fg, A.face, e); this.ft.needsUpdate = true; } return this;
   }
 });

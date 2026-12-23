@@ -69,12 +69,18 @@ const Snd = (() => {
     whinny: t => tone(t, 81, 1, { w: 'sawtooth', to: 66, v: .1, lp: 2400, sus: 1, vib: 260, vr: 13, out: fx }),
     splash: t => hiss(t, 1, { type: 'bandpass', f: 1300, to: 500, v: .7, at: .02, out: fx })
   };
-  // recorded lines for the bunker, loaded on first play
-  const VO = {}, on = new Set(); function load() { if (load.done || window.NOVOICE) return; load.done = 1; for (const n of ['downfall']) fetch(`voice/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => VO[n] = b).catch(() => { }); }
+  // The bunker recording. The film asks for it every frame with the time it should be at, so it starts in the right place after a skip, a replay or a
+  // slow download, and it reports the time actually being heard, so the picture can follow the voice.
+  const VO = {}; let vs = null; const tried = {};
+  function fetchVoice(n) { if (!ac || VO[n] || window.NOVOICE || performance.now() < (tried[n] || 0)) return; tried[n] = performance.now() + 4e3; const again = () => { tried[n] = performance.now() + 1500; }; tried[n] = Infinity; fetch(`voice/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { VO[n] = b; }).catch(again); }
+  function drop() { if (!vs) return; const { s, g } = vs; vs = null; try { g.gain.setTargetAtTime(0, ac.currentTime, .012); s.stop(ac.currentTime + .08); } catch { } }
   return {
-    say(n) { const b = VO[n]; if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g); g.connect(master); const w = ac.createGain(); w.gain.value = .5; g.connect(w); w.connect(newBus.rv); s.start(); on.add(s); s.onended = () => on.delete(s); },
-    hush() { on.forEach(s => { try { s.stop(); } catch { } }); on.clear(); },
-    play() { init(); load(); ac.resume(); }, pause() { ac && ac.suspend(); },
+    voice(n, at) { // n: which recording should be sounding now (or null), at: seconds into it. Returns the seconds being heard, or null
+      if (!n) { drop(); return null; } if (!ac || ac.state !== 'running') return null; if (!VO[n]) { fetchVoice(n); return null; } const lat = Math.min(.3, ac.outputLatency || ac.baseLatency || 0); const b = VO[n]; if (vs && vs.n === n) { const now = ac.currentTime - vs.t0 - lat; if (Math.abs(now - at) < .4) return now; } drop(); if (at < 0 || at > b.duration - .05) return null;
+      const s = ac.createBufferSource(), g = ac.createGain(), q = ac.currentTime + .03; s.buffer = b; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(1.25, q + .03); s.connect(g); g.connect(master); s.start(q, at); vs = { n, s, g, t0: q - at }; return at; },
+    ready: n => !!VO[n], load() { for (const n of ['downfall']) fetchVoice(n); },
+    hush: drop,
+    play() { init(); this.load(); ac.resume(); }, pause() { ac && ac.suspend(); },
     music(m) { if (!ac || m === mode) return; mode = m; step = 0; next = ac.currentTime + .06; newBus(); },
     rain(v) { if (ac) rainG.gain.setTargetAtTime(v * .3, ac.currentTime, .5); },
     fx(n) { if (ac && X[n]) X[n](ac.currentTime + .01); },
