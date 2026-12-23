@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dynasty Warriors 2026</title>
+<meta name="claude:search" content="An animated short film recapping the 2026 season of a ten-team fantasy football league, drawn as a gritty noir anime in black ink, screentone and rain. Press play to watch; pause, skip between chapters, mute or go full screen. Also a season recap, cartoon, highlight reel or motion comic.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Saira+Extra+Condensed:wght@500;800&family=Shippori+Mincho:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#08090c;--paper:#ece8df;--red:#e0202c;--dim:#a3a8b2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--paper);overflow:hidden}
+body{font:600 17px/1.45 "Shippori Mincho",Georgia,serif}
+button{font:800 20px/1 "Saira Extra Condensed","Arial Narrow",sans-serif;color:var(--paper);background:none;border:0;min-width:44px;height:44px;cursor:pointer;display:inline-grid;place-items:center;border-radius:4px}
+button:hover{background:rgba(236,232,223,.14)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd873;outline-offset:2px}
+svg{width:22px;height:22px;fill:currentColor;display:block}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);position:relative}
+#stage{position:relative;flex:none;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#cap{position:absolute;left:0;right:0;bottom:74px;display:flex;justify-content:center;padding:0 5%;pointer-events:none;transition:bottom .3s}
+.idle #cap{bottom:28px}
+#cap p{margin:0;max-width:30em;text-align:center;text-wrap:balance;font:800 clamp(18px,2.5vmin + 5px,32px)/1.32 "Shippori Mincho",Georgia,serif;background:rgba(8,9,12,.84);padding:.38em .85em .44em}
+#cap p:empty{display:none}
+#cap p.miguel{background:#ff5a1f;color:#160a04}
+#cap p.horse{background:#ece8df;color:#08090c}
+#cap b{display:block;font:800 max(15px,.72em)/1.2 "Saira Extra Condensed","Arial Narrow",sans-serif}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;padding:8px max(14px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(8,9,12,.92) 40%);transition:opacity .3s}
+.idle #bar{opacity:0}.idle{cursor:none}
+#bar:focus-within{opacity:1!important}
+#seek{flex:1;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+#seek::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--red) var(--p,0%),#444a55 var(--p,0%))}
+#seek::-moz-range-track{height:6px;background:linear-gradient(90deg,var(--red) var(--p,0%),#444a55 var(--p,0%))}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;margin-top:-8px;background:var(--paper);border:0;border-radius:2px}
+#seek::-moz-range-thumb{width:16px;height:22px;background:var(--paper);border:0;border-radius:2px}
+#time{font:500 18px/1 "Saira Extra Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap}
+#chap{font:500 18px/1.2 "Saira Extra Condensed","Arial Narrow",sans-serif;height:44px;max-width:210px;color:var(--paper);background:transparent;border:0;cursor:pointer}
+#chap option{background:#14171d}
+.over{position:absolute;inset:0;display:grid;place-content:end start;gap:14px;padding:clamp(20px,6vmin,72px);background:linear-gradient(to top,rgba(8,9,12,.95),rgba(8,9,12,.15) 65%)}
+.over[hidden]{display:none}
+#poster p{max-width:19em}
+#poster{background:linear-gradient(90deg,rgba(8,9,12,.82),rgba(8,9,12,0) 52%)}
+#app:has(#poster:not([hidden])) #under,#app:has(#end:not([hidden])) #under{visibility:hidden}
+h1{font:400 clamp(44px,10.5vmin + 1vw,150px)/.94 "Dela Gothic One","Arial Black",sans-serif;margin:0;transform:skewX(-7deg);transform-origin:left bottom}
+.over p{margin:0;max-width:34em;font-size:clamp(16px,2.4vmin,21px)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.big{background:var(--red);color:#fff;height:58px;padding:0 28px;font-size:27px;grid-auto-flow:column;gap:12px}
+.big:hover{background:#f43a45}.big.alt{background:var(--paper);color:var(--ink)}.big.alt:hover{background:#fff}
+dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;border:0;padding:clamp(18px,4vw,40px);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(4,5,8,.8)}
+dialog h2{font:400 clamp(28px,5vw,44px)/1.05 "Dela Gothic One","Arial Black",sans-serif;margin:0 0 6px}
+dialog h3{font:400 21px/1.2 "Dela Gothic One","Arial Black",sans-serif;margin:30px 0 8px}
+dialog button{color:var(--ink);position:sticky;float:right;top:0;background:#d9d3c4}
+table{width:100%;border-collapse:collapse;font:500 21px/1.25 "Saira Extra Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:#5c5a54}td,th{padding:7px 8px 7px 0;border-bottom:1px solid #c9c2b1;vertical-align:top}
+td:nth-child(n+3):not(.l),th:nth-child(n+3):not(.l){text-align:right}
+tr.cut td{border-bottom:4px solid var(--red)}tr.g td{background:#d5e2fb;font-weight:800}
+dialog li{margin:7px 0}dialog small{font-size:14px;color:#5c5a54}
+@media(max-aspect-ratio:1/1){
+ #app{justify-content:flex-start}
+ #under{width:100%;flex:1;display:flex;flex-direction:column}
+ #cap{position:static;flex:1;align-items:center;padding:10px 18px}#cap p{background:none;font-size:clamp(20px,5.6vw,34px);padding:0}
+ #cap p.miguel,#cap p.horse{padding:.4em .8em}
+ #bar{position:static;background:none;flex-wrap:wrap}#seek{order:-1;flex:1 0 100%}#chap{flex:1;max-width:none}.idle #bar{opacity:1}
+ .over{place-content:end stretch}#poster{background:linear-gradient(to top,var(--ink) 42%,transparent 60%)}
+ #poster h1{font-size:15.5vw}#poster p{max-width:none}
+}
+@media(max-width:620px) and (min-aspect-ratio:1/1){#chap{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="cv" role="img" aria-label="Animated film. The narration is shown as captions."></canvas></div>
+  <div id="under">
+    <div id="cap" aria-live="polite"><p id="line"></p></div>
+    <div id="bar">
+      <button id="play" aria-label="Play"></button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the film">
+      <span id="time">0:00</span>
+      <select id="chap" aria-label="Chapter"></select>
+      <button id="mute" aria-label="Mute"></button>
+      <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></svg></button>
+    </div>
+  </div>
+  <div class="over" id="poster">
+    <h1>Dynasty<br>Warriors</h1>
+    <p>The story of the 2026 regular season. Ten managers, fifteen weeks, a great deal of rain.</p>
+    <div class="row"><button class="big" id="go"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>Watch the recap</button></div>
+    <p id="len"></p>
+  </div>
+  <div class="over" id="end" hidden>
+    <h1>Fin.</h1>
+    <p>Every result, trade date and finishing position in this film is real.</p>
+    <div class="row"><button class="big" id="again">Watch again</button><button class="big alt" id="proof">Check the receipts</button></div>
+  </div>
+</div>
+<dialog id="receipts" aria-labelledby="rh">
+  <button id="shut" aria-label="Close">Close</button>
+  <h2 id="rh">The receipts</h2>
+  <p>Pulled from the league's Sleeper records on 23 December 2026.</p>
+  <h3>Final standings</h3>
+  <table><thead><tr><th>#</th><th>Manager</th><th>Record</th><th>Points for</th><th>Against</th></tr></thead><tbody id="st"></tbody></table>
+  <h3>George, by season</h3>
+  <table><thead><tr><th>Year</th><th>Finish</th><th>Record</th><th class="l">Final week</th></tr></thead><tbody id="gh"></tbody></table>
+  <h3>The fine print</h3>
+  <ul>
+    <li>In 2021, 2025 and 2026, replaying the last week with a George win puts him in the playoffs each time. In 2025 that's on points scored, ahead of Phil.</li>
+    <li>Nix and Jeanty scored 42.54 for Tommy in Week 15. Tommy won by 22.74.</li>
+    <li>Jackson and Maye have yet to play a game for George.</li>
+    <li>Rosen's Week 11 lineup and Miguel's Week 13 lineup were the only perfect ones of the season.</li>
+    <li>The final Week 15 score is real. The order the points arrive in is dramatised.</li>
+    <li>Jerry Jeudy spent eight weeks on Tommy's bench. Tommy cut him for Brandon Aiyuk. When Tommy moved on from Aiyuk too, Miguel could have brought Jerry home. He signed Aiyuk.</li>
+    <li>Miguel really did win the league, in 2022. Nobody believes him.</li>
+  </ul>
+  <p><small>An affectionate parody made for one fantasy league. Not affiliated with the NFL, its teams, Sleeper, Ed Sheeran, Dan Campbell or Jerry Jeudy.</small></p>
+</dialog>
+<script src="engine.js"></script>
+<script src="cast.js"></script>
+<script src="world.js"></script>
+<script src="audio.js"></script>
+<script src="scenes.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i), cv = $('cv'), g = cv.getContext('2d', { alpha: false }), line = $('line');
+  const I = { play: '<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>', on: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 010 8M18 4a10 10 0 010 16" stroke="currentColor" stroke-width="2"/></svg>', off: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4"/></svg>' };
+  let T = 0, playing = false, started = false, last = 0, muted = false, scale = 1, cur = null, shown = '', idle;
+  const mmss = s => `${s / 60 | 0}:${String(s % 60 | 0).padStart(2, '0')}`;
+  const sceneAt = t => FILM.findLast(s => t >= s.t0) || FILM[0];
+  function size() {
+    const tall = innerHeight >= innerWidth, w = $('app').clientWidth, h = $('app').clientHeight; let ch = tall ? Math.min(h - 210, w / .76) : h, cw = w;
+    const a = clamp(cw / ch, .76, 1.95); cw = Math.min(w, ch * a); ch = Math.min(ch, cw / a); W = Math.round(H * cw / ch);
+    $('stage').style.cssText = `width:${cw}px;height:${ch}px`; const px = Math.min(devicePixelRatio || 1, 1920 / cw, 2); cv.width = Math.round(cw * px); cv.height = Math.round(ch * px); scale = cv.height / H; draw();
+  }
+  function draw() {
+    const t = T, s = sceneAt(t), l = t - s.t0;
+    g.setTransform(scale, 0, 0, scale, 0, 0); g.globalAlpha = 1; g.fillStyle = INK; g.fillRect(0, 0, W, H);
+    g.save(); started ? s.draw(g, l) : drawPoster(g); g.restore(); finish(g, t);
+    if (started && l < .3 && s.t0 && !calm) { g.fillStyle = `rgba(8,9,12,${1 - l / .3})`; g.fillRect(0, 0, W, H); }
+    const c = started && s.caps.find(q => l >= q[0] && l < q[1]), key = c ? s.name + c[0] : '';
+    if (key !== shown) { shown = key; line.className = c && c[3] || ''; line.textContent = c ? c[2] : ''; if (c && c[3]) { const b = document.createElement('b'); b.textContent = c[3] === 'miguel' ? 'Miguel, narrating' : 'The horse'; line.prepend(b); } }
+    if (started) { $('seek').value = T / TOTAL * 1000; $('seek').style.setProperty('--p', T / TOTAL * 100 + '%'); $('time').textContent = `${mmss(T)} / ${mmss(TOTAL)}`; const i = FILM.indexOf(s); if (document.activeElement !== $('chap')) $('chap').selectedIndex = i; }
+  }
+  const spare = document.createElement('canvas').getContext('2d'); spare.canvas.width = spare.canvas.height = 4;
+  function rehearse(t) { if (t >= TOTAL) return; const s = sceneAt(t); warm.on = true; warm.left = 1; spare.save(); s.draw(spare, t - s.t0); spare.restore(); warm.on = false; }
+  function sync() { const s = sceneAt(T), l = T - s.t0; const m = s.cues.filter(c => c[1] === 'music' && c[0] <= l + .01).pop(); Snd.music(m ? m[2] : 'silence'); Snd.rain(s.rain); cur = s; }
+  function cues(a, b) { for (const s of FILM) if (s.t0 < b && s.t0 + s.dur >= a) { if (s !== cur && b >= s.t0 && a <= s.t0) { cur = s; Snd.rain(s.rain); } for (const [t, k, v] of s.cues) { const q = s.t0 + t; if (q >= a && q < b) k === 'music' ? Snd.music(v) : Snd.fx(v); } } }
+  function loop(now) { if (!playing) return; const dt = Math.min(.1, (now - last) / 1000); last = now; const a = T; T = Math.min(TOTAL, T + dt); cues(a, T); draw(); rehearse(T + 2.5); if (T >= TOTAL) { stop(); $('end').hidden = false; $('again').focus({ preventScroll: true }); return; } requestAnimationFrame(loop); }
+  function start() { if (playing) return; if (T >= TOTAL - .05) T = 0; started = true; $('poster').hidden = $('end').hidden = true; playing = true; Snd.play(); sync(); last = performance.now(); ui(); wake(); requestAnimationFrame(loop); }
+  function stop() { playing = false; Snd.pause(); ui(); wake(); }
+  function seek(t) { T = clamp(t, 0, TOTAL - .01); started = true; $('poster').hidden = $('end').hidden = true; if (playing) sync(); shown = '?'; draw(); }
+  function ui() { $('play').innerHTML = playing ? I.pause : I.play; $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); $('mute').innerHTML = muted ? I.off : I.on; $('mute').setAttribute('aria-label', muted ? 'Unmute' : 'Mute'); }
+  function wake() { document.body.classList.remove('idle'); clearTimeout(idle); if (playing) idle = setTimeout(() => document.body.classList.add('idle'), 2400); }
+  const toggle = () => playing ? stop() : start(), hop = d => { const i = FILM.indexOf(sceneAt(T)); seek(d < 0 && T - FILM[i].t0 > 3 ? FILM[i].t0 : (FILM[clamp(i + d, 0, FILM.length - 1)]).t0); };
+  const mute = () => { muted = !muted; Snd.mute(muted); ui(); }, full = () => { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.() || Promise.resolve()).catch(() => { }); };
+  $('chap').innerHTML = FILM.map(s => `<option>${s.name}</option>`).join(''); $('len').textContent = `${Math.round(TOTAL / 60)} minutes. Best with the sound on.`;
+  $('go').onclick = $('play').onclick = toggle; $('stage').onclick = () => started && toggle(); $('again').onclick = () => { T = 0; start(); }; $('mute').onclick = mute; $('full').onclick = full;
+  $('seek').oninput = e => seek(e.target.value / 1000 * TOTAL); $('chap').onchange = e => { seek(FILM[e.target.selectedIndex].t0 + .01); e.target.blur(); };
+  $('proof').onclick = () => $('receipts').showModal(); $('shut').onclick = () => $('receipts').close();
+  addEventListener('keydown', e => { if ($('receipts').open || e.target.closest('select,button') && (e.key === ' ' || e.key === 'Enter')) return; const k = e.key.toLowerCase(); if (k === ' ' || k === 'k') { e.preventDefault(); toggle(); } else if (k === 'arrowright' && started) { e.preventDefault(); seek(T + 5); } else if (k === 'arrowleft' && started) { e.preventDefault(); seek(T - 5); } else if (k === 'n') hop(1); else if (k === 'p') hop(-1); else if (k === 'm') mute(); else if (k === 'f') full(); wake(); });
+  addEventListener('pointermove', wake); addEventListener('resize', size); document.addEventListener('visibilitychange', () => document.hidden && playing && stop());
+  const ST = [['Nelms', '13–2', '1967.18', '1505.70'], ['Ben', '10–5', '1920.50', '1607.02'], ['Phil', '9–6', '1969.86', '1725.40'], ['Tommy', '9–6', '1844.56', '1725.62'], ['George', '8–7', '1841.94', '1789.46'], ['Fiely', '7–8', '1699.00', '1768.12'], ['Miguel', '6–9', '1554.44', '1744.50'], ['Rosen', '6–9', '1513.36', '1658.66'], ['Aaron', '5–10', '1404.48', '1832.88'], ["O'Keefe", '2–13', '1348.44', '1706.40']];
+  $('st').innerHTML = ST.map((r, i) => `<tr class="${i === 3 ? 'cut' : i === 4 ? 'g' : ''}"><td>${i + 1}</td>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
+  $('gh').innerHTML = [['2021', '9th', '5–9', 'Lost 82.66 to 167.34. A win was enough.'], ['2022', '10th', '4–10', 'Lost 97.76 to 157.64'], ['2023', '9th', '3–12', 'Won, too late'], ['2024', '8th', '5–10', 'Lost 110.28 to 134.18'], ['2025', '6th', '6–9', 'Lost 103.54 to 116.92, to Aaron. A win was enough.'], ['2026', '5th', '8–7', 'Lost 112.28 to 135.02, to Tommy. A win was enough.']].map(r => `<tr>${r.map((c, i) => `<td${i === 3 ? ' class="l"' : ''}>${c}</td>`).join('')}</tr>`).join('');
+  window.film = { seek, total: TOTAL, scenes: FILM }; ui(); size();
+  Promise.all(['20px "Dela Gothic One"', '800 20px "Saira Extra Condensed"', '500 20px "Saira Extra Condensed"', '800 20px "Shippori Mincho"'].map(f => document.fonts.load(f))).catch(() => { }).then(() => { sprites.clear(); if (!playing) draw(); });
+}
+</script>
+</body>
+</html>

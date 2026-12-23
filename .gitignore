@@ -1,0 +1,12 @@
+# generated
+next.html
+blender/work/
+tools/out/
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+ve/
+# secrets
+.env
+.env.*
