@@ -6,7 +6,7 @@ function wallHole(w, h, wall, x0, x1, y1) { const s = new T3.Shape(); s.moveTo(-
 // the door stands in the hole from x to x + .96; it swings away from the room
 function bunkerDoor(x, z) {
   const g = group(BS('frame')), leaf = group(BS('leaf')), lev = BS('lever'); lev.position.set(.845, 1.045, 0); leaf.add(lev); leaf.position.set(.016, 0, -.052); g.add(leaf); g.position.set(x, 0, z);
-  const n = plane(.29, .11, toon({ map: tex(brush(256, 97, '#caa24a', (c, w, h) => { c.strokeStyle = '#17130f'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = '#17130f'; c.font = '900 60px "Saira Extra Condensed","Arial Narrow",Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('WAY OUT', w / 2, h / 2 + 4, w - 40); }), { flip: true }) })); n.position.set(.465, 1.60, .0305); leaf.add(n);
+  const n = plane(.29, .11, toon({ map: tex(brush(256, 97, '#caa24a', (c, w, h) => { c.strokeStyle = '#17130f'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = '#17130f'; c.font = '900 60px "Saira Extra Condensed","Arial Narrow",Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('AUSGANG', w / 2, h / 2 + 4, w - 40); }), { flip: true }) })); n.position.set(.465, 1.60, .0305); leaf.add(n);
   g.leaf = leaf; g.set = (open, press = 0) => { leaf.rotation.y = open; lev.rotation.z = press * .62; };
   // a point on the grip, on the room side (1) or the passage side (-1), in world space; and which way the grip and the face of the door point
   g.grip = (s, d = .085) => { g.updateMatrixWorld(true); return lev.localToWorld(V(-.075, 0, s * d)).toArray(); }; g.way = (a) => V(...a).transformDirection(leaf.matrixWorld).toArray(); return g;
