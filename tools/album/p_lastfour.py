@@ -35,7 +35,7 @@ def build():
 {st('Nelms','A fourth final in a row','Nobody else has made more than two running. He won the first and lost the next two. The top seed has won this league once in five years, and that was him.')}
 {st('Ben','A third title','Nobody else has two. He and Nelms have also won 67 games each, counting every kind there is, so one more puts somebody in front.')}
 {st('Phil','To keep it','No champion has ever won it again the next year. Only one has even got back to the final: Nelms, in 2024.')}
-{st('Tommy','A first one','Fifth time in the playoffs, no titles and 52 trades. His one final was in 2021. The last fourth seed to get in was Phil, and look what happened.')}
+{st('Tommy','A first one','Fifth time in the playoffs, no titles and 52 trades. His one final was in 2021. The last fourth seed to get in was Phil, and look what happened. His quarterback, Brock Purdy, turns 27 on the Sunday.')}
 {st('George','Nothing','Fifth. He and Fiely are the only two with no game this weekend.')}</div></div></section>
 <section style="background:#ffcf33"><div class="w"><h2>Four possible finals</h2><p class="lead">Three of them have happened before.</p><div class="fins">
 {fin('Nelms','Phil','A rematch of 2025.','Phil won that by 1.76. It is the only time in eleven games he has beaten Nelms.','order is restored, a year late.','he is the first to keep the title, and Nelms has lost three finals in a row.')}

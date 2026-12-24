@@ -31,11 +31,21 @@ def nine(o):
         n[s]=n.get(s,0)+1; a=g.get(s) or {'RB':'r','WR':'w','FLEX':'f'}[s]+str(n[s])
         h+=f'<li class="{a}"><span class="sh">{shirt(COL[ID[o]])}<b>{v}</b></span><strong>{ap(p.replace(" Jr.","").replace(" Sr.","").replace(" III",""))}</strong><em>{k} starts</em></li>'
     return f'<ol class="pitch" id="n-{ID[o]}"{"" if o=="Ben" else " hidden"} aria-label="{ap(o)}’s all-time nine">{h}</ol>'
+# letters that somebody has started, the average starter's weight (lb) and height (in), all weeks to week 15 of 2026
+ALPHA='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+WT=[('Ben',221.1,73.21),('Rosen',217.6,73.55),('Nelms',217.0,73.08),('Aaron',216.7,72.69),('Tommy',216.2,72.84),('LeGarretBlunt',215.4,72.99),('wisegoldfish',215.3,73.53),('Phil',214.0,73.23),('Miguel',213.9,73.32),('Fiely',213.8,72.43),("O'Keefe",212.9,72.89),('George',212.8,72.91)]
+def abc(o):
+    B=D['abc'][o]
+    return f'<ul class="abc" id="a-{ID[o]}"{"" if o=="Phil" else " hidden"}>'+''.join(f'<li{"" if B[l] else " class=no"}><b>{l}</b>'+(f'<span>{html.escape(ap(B[l][1]))}<br>{B[l][0]:,}</span>' if B[l] else '<span class="vh">nobody</span>')+'</li>' for l in ALPHA)+'</ul>'
 def build():
     aw=''.join(f'<article class="aw">{art(k)}<div>{face(o)}<h3>{t}</h3><p class="s">{s}</p><p>{x}</p></div></article>' for k,o,t,s,x in A)
     btn=''.join(f'<button type="button" data-o="{ID[o]}" aria-pressed="{"true" if o=="Ben" else "false"}">{face(o)}{ap(o)}</button>' for o in ALL)
     av=sorted(((sum(v/k for _,_,v,k in D['nine'][o]),o) for o in ALL),reverse=True)
     N=lambda o,h,t:f'<div>{face(o)}<h3>{h}</h3><p>{t}</p></div>'
+    abn=''.join(f'<button type="button" data-o="{ID[o]}" aria-pressed="{"true" if o=="Phil" else "false"}">{face(o)}{ap(o)} {sum(1 for l in ALPHA if D["abc"][o][l])}</button>' for o in sorted(ALL,key=lambda o:-sum(1 for l in ALPHA if D["abc"][o][l])))
+    print('letters',{o:sum(1 for l in ALPHA if D['abc'][o][l]) for o in ALL})
+    ftin=lambda h:f'{int(h//12)}ft {h%12:.1f}in'; stl=lambda w:f'{int(w//14)}st {w%14:.0f}lb'
+    wt=''.join(f'<tr><td><b>{ap(o)}</b></td><td class="r">{stl(w)}</td><td class="r">{ftin(h)}</td></tr>' for o,w,h in WT)
     body=f'''<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wb" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <section><div class="w"><h1>Honours</h1><p class="lead">There is only one real trophy. These are the others.</p><div class="aws">{aw}</div></div></section>
 <section style="background:#8adbb0"><div class="w"><h2>All-time nines</h2><p class="lead">The best line-up each manager could pick from everyone who has started for him, going by the points they scored while they were his.</p><div class="pick" role="group" aria-label="Choose a manager">{btn}</div>{"".join(nine(o) for o in ALL)}
@@ -47,9 +57,22 @@ def build():
 {N('Nelms','The Eds','Neither Nelms nor Rosen has ever had an Ed on his roster. There has never been an Ed started in this league.')}
 {N('Fiely','The Toms','Between them Fiely, Tommy and O’Keefe have never started a Tom. The only one who has played here is Brady, and wisegoldfish had him.')}
 {N('Miguel','Justins','The most-started first name in league history is Justin, 207 times. Miguel’s Justin Herbert is 82 of them.')}
+</div></div></section>
+<section class="pop" style="--pop:#c3b4f5"><div class="w"><h2>The alphabet game</h2><p class="lead">The best player each manager has started for every letter, by surname, with the points he scored for him. Four letters have never been filled by anyone: Q, U, X and Z.</p><div class="pick" role="group" aria-label="Choose a manager">{abn}</div>{"".join(abc(o) for o in ALL)}
+<p style="margin-top:26px">Phil is one short of a full set. He needs an I. Tommy has Bucky Irving and has traded Phil plenty of worse people. Ben has been playing for six years with half an alphabet.</p></div></section>
+<section><div class="w"><h2>The weigh-in</h2>{scene('seesaw','George high in the air on one end of a seesaw, with Ben at the bottom of the other end.','The two ends of the table.')}<div class="cols"><div><p>The average starter for each manager, by weight and height.</p><table><thead><tr><th>Manager</th><th class="r">Weight</th><th class="r">Height</th></tr></thead><tbody>{wt}</tbody></table></div>
+<div><h3>The jockey</h3><p>We drew George as a jockey before anybody had looked this up. He fields the lightest line-ups in the league.</p><h3 style="margin-top:1.4em">Heaviest</h3><p>Ben, week 6 of 2026: nine men, 148 stone. They lost to Phil.</p><h3 style="margin-top:1.4em">Lightest</h3><p>Phil, week 5 of 2023, in the middle of the 1–14 season: 128 and a half stone. They lost to Miguel.</p><h3 style="margin-top:1.4em">Largest and smallest</h3><p>Zach Gentry, 6ft 8in, started once for Rosen. Deuce Vaughn, 5ft 6in, started twice for Phil. KaVontae Turpin, eleven stone four, started once for Aaron.</p></div></div></div></section>
+<section class="paper"><div class="w"><h2>Common names</h2><div class="facts">
+{N('Ben','The Allens','Ben has started Josh and Keenan Allen together 45 times. No other pair with a surname in common has got past fifteen.')}
+{N('Tommy','Johnsons v Williamses','Eleven Johnsons have started in this league and ten Williamses. The Williamses lead 3,089 points to 583. Kyren, the best of them, plays for Tommy.')}
+{N('George','George and Georgia','The college George has used most is Georgia, 77 times: Matthew Stafford, George Pickens, James Cook and Sony Michel.')}
+{N('LeGarretBlunt','Roll Tide','In eleven games LeGarretBlunt started four Alabama players at once. The record in those games is 3–8.')}
+{N('Fiely','Well travelled','Fiely has started players from 55 colleges, more than anyone. One of them is Harvard, for Ryan Fitzpatrick.')}
+{N('Phil','Quite a mouthful','Phil’s line-up in week 5 of 2025 has 140 characters in it, from Matthew Stafford to Kenneth Walker III. Aaron once got by with 99.')}
 </div></div></section>'''
-    js='''<script>document.querySelector('.pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.pick button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.pitch').forEach(x=>x.hidden=x.id!=='n-'+b.dataset.o)}</script>'''
-    extra='''.aws{display:grid;gap:44px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));margin-top:44px}.aw{display:grid;grid-template-columns:clamp(104px,30%,170px) minmax(0,1fr);gap:22px;align-items:start}.cup{width:100%;height:auto;overflow:visible}.aw .face{--s:54px;margin-bottom:8px}.aw .s{font-weight:800;margin:.3em 0 .5em}.aw p{margin-bottom:0}
+    js='''<script>[['.pitch','n-'],['.abc','a-']].forEach(([s,k],i)=>{const P=document.querySelectorAll('.pick')[i];P.onclick=e=>{const b=e.target.closest('button');if(!b)return;P.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll(s).forEach(x=>x.hidden=x.id!==k+b.dataset.o)}})</script>'''
+    extra='''.abc{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(30%,150px),1fr))}.abc[hidden]{display:none}.abc li{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:10px;min-height:112px}.abc b{display:block;font:900 34px/1 Anybody,sans-serif}.abc span{display:block;font-weight:600;font-size:15px;line-height:1.3;margin-top:6px}.abc .no{background:none;border-style:dashed}
+.aws{display:grid;gap:44px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));margin-top:44px}.aw{display:grid;grid-template-columns:clamp(104px,30%,170px) minmax(0,1fr);gap:22px;align-items:start}.cup{width:100%;height:auto;overflow:visible}.aw .face{--s:54px;margin-bottom:8px}.aw .s{font-weight:800;margin:.3em 0 .5em}.aw p{margin-bottom:0}
 .pitch{list-style:none;margin:26px 0 0;padding:26px 10px 30px;max-width:860px;border:5px solid var(--ink);border-radius:16px;background:repeating-linear-gradient(#2f9e5f 0 58px,#fff 58px 61px,#289054 61px 119px,#fff 119px 122px);color:var(--ink);display:grid;gap:22px 6px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"w1 w1 te te w2 w2" ". f1 f1 f2 f2 ." ". q1 q1 q2 q2 ." ". r1 r1 r2 r2 ."}.pitch[hidden]{display:none}
 .pitch li{text-align:center;line-height:1.2}.sh{position:relative;display:block;width:clamp(74px,17vw,116px);margin:0 auto -4px}.sh svg{display:block;width:100%}.sh b{position:absolute;inset:34% 0 auto;font:900 clamp(14px,3.3vw,22px)/1 Anybody,sans-serif;font-stretch:70%}
 .pitch strong,.pitch em{display:block;width:fit-content;margin:0 auto;background:#fff;font-style:normal;padding:2px 8px;font-size:clamp(13px,2.7vw,16px)}.pitch strong{border-radius:7px 7px 0 0;max-width:100%}.pitch em{border-radius:7px;font-size:13px;margin-top:-1px}
