@@ -134,3 +134,9 @@ function nails(p, skin) {
   const G = new T3.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['skinWeight', sw, 4], ['sway', new Array(pos.length / 3).fill(0), 1]]) G.setAttribute(n, new T3.Float32BufferAttribute(a, k)); G.setAttribute('skinIndex', new T3.Uint16BufferAttribute(si, 4)); G.setIndex(ix);
   const m = new T3.SkinnedMesh(G, toon({ vc: 1, side: T3.DoubleSide, glow: '#2e2c34' })); m.frustumCulled = false; m.bind(p.sk, new T3.Matrix4()); m.receiveShadow = true; p.root.add(m); p.nailMesh = m; return p;
 }
+// a sleeve is hollow: a dark lining just inside each cuff, fitted to its opening
+function lining(p, c = '#0b0f1c', deep = .012) {
+  const D = p.D, g = p.mesh.geometry, P = g.attributes.position, U = g.attributes.uv; let ye = 0; for (let i = 0; i < P.count; i++) if (U.getX(i) > .502 && U.getX(i) < .748 && U.getY(i) < .4995) ye = Math.max(ye, U.getY(i));
+  for (const s of 'LR') { const inv = D.inv[D.B['fore' + s]], q = s === 'L' ? 1 : -1, R = [], v = V(); for (let i = 0; i < P.count; i++) if (U.getX(i) > .502 && U.getX(i) < .748 && U.getY(i) > ye - .004 && U.getY(i) < .4995 && P.getX(i) * q > 0) R.push(v.fromBufferAttribute(P, i).applyMatrix4(inv).clone()); if (R.length < 8) continue;
+    const o = R.reduce((a, b) => a.add(b), V()).divideScalar(R.length), r = R.reduce((a, b) => a + Math.hypot(b.x - o.x, b.z - o.z), 0) / R.length, G = new T3.CylinderGeometry(r * .97, r * .60, .05, 28, 1, true), m = new T3.Mesh(G, new T3.MeshBasicMaterial({ color: c, side: T3.DoubleSide })), d = new T3.Mesh(new T3.CircleGeometry(r * .62, 24), m.material); d.rotation.x = PI / 2; d.position.y = .025; m.rotation.x = PI; m.add(d); d.position.y = -.025; m.position.set(o.x, o.y + deep + .025, o.z); p.b['fore' + s].add(m); (p.cuffs ||= []).push(m, [r, o.toArray(), R.length]); }
+}

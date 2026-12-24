@@ -67,3 +67,5 @@ function bunkerWall(S = 2048) {
     g.lineCap = 'round'; [[.75, 2.75, -1.35, 44, 4.6, 11], [2.05, 2.4, -.5, 30, 3.4, 57], [3.35, 2.75, -1.8, 52, 5, 83], [4.35, .1, 1.3, 34, 3.8, 131], [1.5, .05, 1.8, 26, 3.2, 171], [2.7, 4.2, .2, 60, 4.6, 211]].forEach(([x, y, a, n, d, s]) => crack(x * m, y * m, a, n, d, s));
   });
 }
+// a four-pointed flash off polished steel
+const glint = () => { const c = canvas(128, 128), g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 26); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.25, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,.95)'; for (const [a, b] of [[62, 1.6], [1.6, 62]]) { g.beginPath(); g.moveTo(64 - a, 64); g.quadraticCurveTo(64, 64, 64, 64 - b); g.quadraticCurveTo(64, 64, 64 + a, 64); g.quadraticCurveTo(64, 64, 64, 64 + b); g.quadraticCurveTo(64, 64, 64 - a, 64); g.fill(); } return tex(c); };
