@@ -66,6 +66,8 @@ const Snd = (() => {
     tick: t => tone(t, 92, .04, { w: 'square', v: .06, dec: .012, out: fx }),
     slamdoor: t => { X.boom(t); hiss(t, .2, { type: 'bandpass', f: 900, v: .8, out: fx }); },
     creak: t => { for (let i = 0; i < 16; i++) tone(t + i * .055 + .02 * Math.sin(i * 3), 44 + i * .5 + (i % 3), .05, { w: 'sawtooth', v: .045, lp: 1300, dec: .03, out: fx }); },
+    boot: t => { tone(t, 33, .09, { w: 'sine', to: 26, v: .16, dec: .05, out: fx }); hiss(t, .05, { type: 'lowpass', f: 900, v: .16, out: fx }); hiss(t + .07, .04, { type: 'bandpass', f: 1500, v: .07, out: fx }); },
+    rattle: t => { for (const [d, n, k] of [[.02, 88, 1], [.10, 91.3, .7], [.15, 88.4, .45], [.21, 95, .4], [.27, 89, .2]]) { tone(t + d, n, .07, { w: 'triangle', v: .05 * k, dec: .03, out: fx }); hiss(t + d, .02, { type: 'highpass', f: 5200, v: .07 * k, out: fx }); } },
     latch: t => { for (const [d, n] of [[0, 62], [.05, 55], [.11, 67]]) { tone(t + d, n, .05, { w: 'square', v: .08, dec: .02, out: fx }); hiss(t + d, .03, { type: 'bandpass', f: 2800, v: .5, q: 2, out: fx }); } },
     hinge: t => { for (let i = 0; i < 30; i++) { const u = i / 30; tone(t + u * .68 + .008 * Math.sin(i * 7), 50 + 7 * Math.sin(u * 3) + (i * 5 % 3) * .7, .034, { w: 'sawtooth', v: .028 + .024 * Math.sin(u * 3.1), lp: 1900, dec: .022, out: fx }); } hiss(t, .7, { type: 'lowpass', f: 260, v: .16, at: .2, out: fx }); },
     doorshut: t => { X.boom(t); for (const n of [38, 45.3, 52.1, 61.4]) tone(t, n, .9, { w: 'triangle', v: .09, dec: .25, out: fx }); hiss(t, .12, { type: 'bandpass', f: 700, v: .9, out: fx }); X.latch(t + .07); },
