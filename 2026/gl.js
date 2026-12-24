@@ -41,7 +41,7 @@ function toon(o = {}) {
       float rm=smoothstep(.56,.64,fr*(.55+.6*max(0.,dot(normal,rd))+.12))*step(-.1,dot(normal,rd))*(1.-.7*smoothstep(.985,.998,dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)));
       outgoingLight+=uRim*rm*uRimAmt*(.35+.65*dot(diffuseColor.rgb,vec3(.33)));
       float fd=length(vViewPosition);outgoingLight=mix(outgoingLight,uFogC,1.-exp(-uFogD*uFogD*fd*fd));
-      #include <opaque_fragment>`); if (o.pit) s.fragmentShader = s.fragmentShader.replace('rm*uRimAmt', 'rm*vPit*uRimAmt');
+      #include <opaque_fragment>`); if (o.pit) s.fragmentShader = s.fragmentShader.replace('rm*uRimAmt', 'rm*vPit*(1.-step(.75,vMapUv.x)*step(.562,vMapUv.y)*step(vMapUv.y,.75))*uRimAmt');
   };
   m.customProgramCacheKey = () => 'toon' + (o.sway ? 1 : 0) + (o.pit ? 'p' : '');
   return m;
