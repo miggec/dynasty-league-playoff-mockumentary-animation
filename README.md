@@ -27,6 +27,8 @@ The film is in `2026/`. The top-level `index.html` lists the pages on the site: 
 | `2026/order.js` | The running order |
 | `2026/film.js`, `2026/stage.js`, `2026/extras.js`, `2026/season.js` | Cameras, captions, on-screen graphics, the league table |
 | `2026/body.js`, `2026/actors.js`, `2026/horse.js`, `2026/act.js`, `2026/smooth.js` | Characters, poses, football plays and motion blending |
+| `2026/acting.js` | Close-up acting: creases, teeth, finger poses, fingernails, tears and sweat |
+| `2026/bunkeract.js`, `2026/bunkerset.js`, `2026/portrait.js` | The bunker scene: George's hands and face, second by second, and the set |
 | `2026/gl.js`, `2026/rig.js`, `2026/players.js`, `2026/people.js`, `2026/world.js` | Drawing, stadiums and sets |
 | `2026/audio.js`, `2026/voice/` | Music and sound effects made in code, plus the bunker scene's audio |
 | `2026/share.jpg`, `.nojekyll` | The preview picture for shared links, and a marker that tells GitHub Pages to serve the files as they are |
@@ -43,7 +45,7 @@ This needs Python 3 with the `bpy` package (5.3.1 was used) and the MPFB add-on 
 PY=python3 blender/build_cast.sh
 ```
 
-`horse.py`, `p_props.py` and `p_morgue.py` are run on their own. The two cloth sheets also need poses exported by `tools/collide.js` and `tools/dump.js` into `blender/work/pose/`. Cloth is simulated, so a rebuilt character can differ very slightly from the saved one.
+`horse.py`, `p_props.py`, `p_morgue.py` and `p_bunker.py` are run on their own. The two cloth sheets also need poses exported by `tools/collide.js` and `tools/dump.js` into `blender/work/pose/`. Cloth is simulated, so a rebuilt character can differ very slightly from the saved one.
 
 ## Check changes
 

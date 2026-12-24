@@ -33,16 +33,17 @@ function toon(o = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uTime: U.time, uWind: U.wind, uRim: U.rim, uRimDir: U.rimDir, uRimAmt: U.rimAmt, uFogC: U.fogC, uFogD: U.fogD });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (o.sway ? SWAY : '')).replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + (o.sway ? COATV : '')).replace('#include <skinning_vertex>', '#include <skinning_vertex>\n' + (o.sway ? COATM : '')).replace('#include <begin_vertex>', o.sway ? 'vec3 transformed=swayed(position);' : '#include <begin_vertex>');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim,uRimDir,uFogC;uniform float uRimAmt,uFogD;')
+    if (o.pit) { s.uniforms.uPit = { value: o.pit }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uPit;varying float vPit;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvPit=smoothstep(uPit.z*.7,uPit.z*1.6,distance(vec2(abs(position.x),position.y),uPit.xy));'); } // no rim light in the armpits
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + (o.pit ? 'varying float vPit;' : '') + 'uniform vec3 uRim,uRimDir,uFogC;uniform float uRimAmt,uFogD;')
       .replace('#include <opaque_fragment>', `
       vec3 vv=normalize(vViewPosition);float fr=1.-abs(dot(normal,vv));
       vec3 rd=normalize((viewMatrix*vec4(uRimDir,0.)).xyz);
       float rm=smoothstep(.56,.64,fr*(.55+.6*max(0.,dot(normal,rd))+.12))*step(-.1,dot(normal,rd))*(1.-.7*smoothstep(.985,.998,dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)));
       outgoingLight+=uRim*rm*uRimAmt*(.35+.65*dot(diffuseColor.rgb,vec3(.33)));
       float fd=length(vViewPosition);outgoingLight=mix(outgoingLight,uFogC,1.-exp(-uFogD*uFogD*fd*fd));
-      #include <opaque_fragment>`);
+      #include <opaque_fragment>`); if (o.pit) s.fragmentShader = s.fragmentShader.replace('rm*uRimAmt', 'rm*vPit*uRimAmt');
   };
-  m.customProgramCacheKey = () => 'toon' + (o.sway ? 1 : 0);
+  m.customProgramCacheKey = () => 'toon' + (o.sway ? 1 : 0) + (o.pit ? 'p' : '');
   return m;
 }
 const flat = (color, o = {}) => new T3.ShaderMaterial({ side: o.side || T3.FrontSide, transparent: !!(o.alpha || o.add || o.map), depthWrite: !(o.alpha || o.add || o.map) || !!o.dw, blending: o.add ? T3.AdditiveBlending : T3.NormalBlending,
