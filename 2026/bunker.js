@@ -16,7 +16,7 @@ const LINES = [
 // George's goggles, off his cap. The lenses are rigid and go where the hand goes. The strap is elastic: its back stays on the cap until it stretches too far, then it snaps off and dangles.
 function looseGoggles(G) {
   const src = G.hat.gog, geo = src.geometry.clone(), m = solid(geo, toon({ vc: 1, side: T3.DoubleSide }), {}); m.matrixAutoUpdate = false; m.traverse(o => { o.frustumCulled = false; if (o.geometry) o.geometry = geo; });
-  const A = geo.attributes.position, P0 = A.array.slice(), Z = .098, C0 = V(0, .147, .125), GRIP = V(-.090, .146, .108), T = { reach: 31.75, touch: 32.42, pull: 33.05, snap: 33.32, held: 33.60, slam: 35.02, let: 35.3, gone: 35.75 };
+  { const own = src.geometry.clone(); src.traverse(o => { if (o.geometry) o.geometry = own; }); goggleGlass(own, src); } goggleGlass(geo, m); const A = geo.attributes.position, P0 = A.array.slice(), Z = .098, C0 = V(0, .147, .125), GRIP = V(-.090, .146, .108), T = { reach: 31.75, touch: 32.42, pull: 33.05, snap: 33.32, held: 33.60, slam: 35.02, let: 35.3, gone: 35.75 };
   const rad = PI / 180, Q = ([y, x, z]) => new T3.Quaternion().setFromEuler(new T3.Euler(x * rad, y * rad, z * rad, 'YXZ')), one = V(1, 1, 1), F = new T3.Matrix4(), B = new T3.Matrix4(), M = new T3.Matrix4(), hp = V(0, 0, 0), hq = new T3.Quaternion(), hs = V(1, 1, 1), p = V(0, 0, 0);
   // where the lenses are once they are off: x, y, z, then turn, tilt, roll
   const PATH = [[33.32, [-.08, 1.10, -.48, -25, 0, 0]], [33.60, [-.10, .965, -.44, -40, 4, 12]], [34.40, [-.10, .95, -.45, -40, 6, 8]], [34.76, [-.40, 1.14, -.42, -75, -10, 0]], [35.02, [-.34, .778, -.44, -107, -90, 0]]];
