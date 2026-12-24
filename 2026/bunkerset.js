@@ -49,7 +49,7 @@ function northWall() {
 // lamplight you can see: a cone that is brightest at the lamp and fades out before the table
 function beam(h = 1.45, r0 = .13, r1 = .95) { const G = new T3.CylinderGeometry(r0, r1, h, 40, 8, true), c = canvas(4, 64), x = c.getContext('2d'), q = x.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, '#ffffff'); q.addColorStop(.45, '#6e6e6e'); q.addColorStop(1, '#000000'); x.fillStyle = q; x.fillRect(0, 0, 4, 64); const m = new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.AdditiveBlending, uniforms: { map: { value: tex(c, { flip: true }) }, k: { value: .1 }, col: { value: C('#ffdf9a') } }, vertexShader: 'varying vec2 u; varying float f; void main(){ u = uv; vec4 p = modelViewMatrix * vec4(position, 1.); vec3 n = normalize(normalMatrix * normal); f = abs(dot(n, normalize(-p.xyz))); gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform sampler2D map; uniform float k; uniform vec3 col; varying vec2 u; varying float f; void main(){ gl_FragColor = vec4(col * texture2D(map, vec2(.5, u.y)).r * pow(f, 1.6) * k, 1.); }' }), M = new T3.Mesh(G, m); M.position.y = -h / 2; const g = group(M); g.k = v => m.uniforms.k.value = v; return g; }
 // five metres of bunker wall: concrete that still shows the boards it was cast in, green paint to waist height, damp at the bottom, cracks. Row 0 of the canvas is the floor
-function bunkerWall(S = 2048) {
+function bunkerWall(S = PHONE ? 1024 : 2048) {
   return brush(S, S, '#8d8874', (g, w, h) => {
     const m = S / 5, R = (i, a = 0, b = 1) => a + (b - a) * rnd(i * 1.37 + 3.1), wrap = f => { for (const o of [0, -w, w]) { g.save(); g.translate(o, 0); f(); g.restore(); } }, blot = (x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.55, `rgba(${c},${a * .55})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
     // boards
@@ -74,8 +74,8 @@ function bunkerWall(S = 2048) {
 const glint = () => { const c = canvas(128, 128), g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 26); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.25, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,.95)'; for (const [a, b] of [[62, 1.6], [1.6, 62]]) { g.beginPath(); g.moveTo(64 - a, 64); g.quadraticCurveTo(64, 64, 64, 64 - b); g.quadraticCurveTo(64, 64, 64 + a, 64); g.quadraticCurveTo(64, 64, 64, 64 + b); g.quadraticCurveTo(64, 64, 64 - a, 64); g.fill(); } return tex(c); };
 // the plan of attack, drawn over a football field on paper that has been folded, carried and drunk over
 function battleMap() {
-  return brush(2048, 1120, '#e2d6b0', (g, W0, H0) => {
-    g.scale(2, 2); const a = 1024, b = 560, R = (i, p = 0, q = 1) => p + (q - p) * rnd(i * 1.71 + 5.3), F = 'Saira Extra Condensed", "Arial Narrow", Arial';
+  return brush(PHONE ? 1024 : 2048, PHONE ? 560 : 1120, '#e2d6b0', (g, W0, H0) => {
+    g.scale(W0 / 1024, W0 / 1024); const a = 1024, b = 560, R = (i, p = 0, q = 1) => p + (q - p) * rnd(i * 1.71 + 5.3), F = 'Saira Extra Condensed", "Arial Narrow", Arial';
     for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(${i % 2 ? '120,84,40' : '255,250,230'},${R(i, .02, .07)})`; g.beginPath(); g.ellipse(R(i + 10) * a, R(i + 80) * b, R(i + 150, 20, 130), R(i + 220, 14, 80), R(i) * 3, 0, TAU); g.fill(); }
     g.save(); g.beginPath(); g.rect(30, 40, a - 60, b - 80); g.clip(); g.fillStyle = '#55834a'; g.fillRect(30, 40, a - 60, b - 80); for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? 'rgba(30,60,24,.16)' : 'rgba(220,240,170,.07)'; g.fillRect(8 + i * 72, 40, 72, b - 80); }
     for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${i % 2 ? '20,44,16' : '200,224,150'},.10)`; g.fillRect(R(i) * a, R(i + 1000) * b, R(i + 2000, 2, 12), 1); }

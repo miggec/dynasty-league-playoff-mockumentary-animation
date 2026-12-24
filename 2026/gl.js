@@ -1,4 +1,6 @@
 /* Rendering: cel shading, ink outlines, colour grade. Everything on screen is drawn live in WebGL. */
+// small touch screens get half-size pictures: nobody can see the difference there, and phones run short of memory
+const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
 const T3 = THREE, PI = Math.PI, TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, t) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); };          // smooth ramp from a to b
