@@ -119,3 +119,11 @@ function goggleGlass(geo, on) {
   const ix = geo.index, keep = []; for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; if (!t.every(k => K.getX(k) > .2)) keep.push(...t); } geo.setIndex(keep); out.traverse(o => { o.frustumCulled = false; }); on.add(out); return out;
 }
 const at3 = (o, x, y, z) => (o.position.set(x, y, z), o);
+
+// the telephone: a dial with ten holes and a number card, and a curly lead to the handset
+function dialUp(ph) {
+  const face = plane(.088, .088, toon({ map: tex(brush(256, 256, '#000', g => { g.clearRect(0, 0, 256, 256); const c = (r, f, x = 128, y = 128) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }; c(124, '#050507'); c(118, '#d9cfb4'); c(108, '#1c1c21'); for (let i = 0; i < 10; i++) { const a = -1.05 - i * .52, x = 128 + 78 * Math.cos(a), y = 128 + 78 * Math.sin(a); c(20, '#08080a', x, y); c(17, '#d9cfb4', x, y); g.fillStyle = '#17151a'; g.font = 'bold 22px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((i + 1) % 10, x, y + 1); } c(44, '#08080a'); c(40, '#e6dcc0'); g.fillStyle = '#8f1f2c'; g.font = 'bold 19px Arial,sans-serif'; g.fillText('TRADE', 128, 120); g.fillText('LINE', 128, 141); g.strokeStyle = '#c9b98a'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(214, 196); g.lineTo(190, 178); g.stroke(); })), cut: .5 }));
+  face.rotation.x = -PI / 2 + .22; face.position.set(0, .1015, .040); ph.add(face);
+  const P = []; for (let i = 0; i <= 260; i++) { const u = i / 260, a = u * TAU * 22, r = .0065 * Math.min(1, u * 14, (1 - u) * 14), x = lerp(-.150, -.105, u), y = lerp(.135, .020, u) - .10 * Math.sin(u * PI) * .55, z = -.02 - .10 * Math.sin(u * PI); P.push(V(x - .05 * Math.sin(u * PI) + r * Math.cos(a), Math.max(.008, y + r * Math.sin(a)), z + r * .4 * Math.sin(a))); }
+  const cord = new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(P), 520, .0021, 5), toon({ color: '#1b1b20', glow: '#0b0b0e' })); cord.castShadow = true; ph.add(cord); return ph;
+}

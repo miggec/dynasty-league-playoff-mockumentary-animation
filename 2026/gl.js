@@ -48,7 +48,18 @@ function toon(o = {}) {
       .replace('#include <color_fragment>', `#include <color_fragment>
       {vec2 q=vLock.xy+vLock.w*37.+vLock.z*vec2(.9,-.7);float w=max(length(dFdx(vLock.xy)),length(dFdy(vLock.xy))),a=ln(q*.75),b=ln(q*1.9+7.),fa=1.-smoothstep(.45,1.1,w),fb=1.-smoothstep(.18,.5,w);
       float v=(a-.5)*fa*.75+(b-.5)*fb*.75;diffuseColor.rgb*=clamp(1.+v*1.15,.5,1.5)*(1.-.22*fa*smoothstep(.16,.0,abs(a-.42)))*(.90+.20*fract(vLock.w*7.31))*mix(1.,mix(.86,1.10,smoothstep(.0,.8,vLock.z)),step(.0,vLock.z));}`); }; }
-  m.customProgramCacheKey = () => 'toon' + (o.sway ? 1 : 0) + (o.pit ? 'p' : '') + (o.lock ? 'l' : '');
+  // football boots: a dark sole with studs, laces, a seam at the toe and a stripe, drawn on the foot by where it is in the resting figure
+  if (o.boot) { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.uniforms.uBoot = { value: C(o.boot) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('vec3 transformed=swayed(position);', 'vec3 transformed=swayed(position);vRest=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;uniform vec3 uBoot;').replace('#include <map_fragment>', `#include <map_fragment>
+      if(vRest.y<.112){vec3 r=vec3(abs(vRest.x)-.212,vRest.yz);float px=max(length(fwidth(vRest))*.7,.0004);
+        #define BAND(a,b,x) (smoothstep((a)-px,(a)+px,x)*(1.-smoothstep((b)-px,(b)+px,x)))
+        float top=1.-smoothstep(.024-px,.024+px,abs(r.x)),lz=fract((r.z-.040)/.018),d=0.;
+        float side=smoothstep(.030-px,.030+px,abs(r.x)),st=BAND(.050,.078,r.z+(r.y-.03)*.9)*side*BAND(.022,.084,r.y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,uBoot,st);
+        d=max(d,BAND(.036,.138,r.z)*BAND(.021,.0245,abs(r.x))*.75);d=max(d,top*BAND(.040,.132,r.z)*step(.045,r.y)*BAND(.30,.62,lz)*.7*(1.-smoothstep(.004,.010,px)));
+        d=max(d,BAND(.170,.1745,r.z+abs(r.x)*.35)*step(.020,r.y)*.6);d=max(d,BAND(.100,.1035,r.y)*.6);
+        diffuseColor.rgb*=1.-.72*d;diffuseColor.rgb=mix(uBoot*.35+.03,diffuseColor.rgb,smoothstep(.016-px,.016+px,r.y));}`); }; }
+  m.customProgramCacheKey = () => 'toon' + (o.sway ? 1 : 0) + (o.pit ? 'p' : '') + (o.lock ? 'l' : '') + (o.boot ? 'b' : '');
   return m;
 }
 const flat = (color, o = {}) => new T3.ShaderMaterial({ side: o.side || T3.FrontSide, transparent: !!(o.alpha || o.add || o.map), depthWrite: !(o.alpha || o.add || o.map) || !!o.dw, blending: o.add ? T3.AdditiveBlending : T3.NormalBlending,
