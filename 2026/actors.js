@@ -59,4 +59,14 @@ function furTache(a) {
   }
   for (const m of FUR.mats) { const k = new T3.SkinnedMesh(FUR.geo, m); k.frustumCulled = false; k.bind(a.sk, new T3.Matrix4()); k.morphTargetInfluences = a.face0.morphTargetInfluences; k.receiveShadow = true; a.root.add(k); }
 }
-for (const k of ['george', 'georgeB']) { const f = ACT[k].init; ACT[k].init = a => { f && f(a); maskOn(a); furTache(a); }; }
+for (const k of ['george', 'georgeB']) { const f = ACT[k].init; ACT[k].init = a => { f && f(a); maskOn(a); furTache(a); wisps(a); }; }
+// George's hair at the back and over the ears: two staggered rows of fine, uneven locks lying over the thick ones, so it hangs like hair that needs a cut
+let WISPS;
+function wisps(a) {
+  if (!WISPS) { const pos = [], col = [], sw = [], al = [], ix = [], NS = 7, NR = 6, base = C('#6b4229'), hi = C('#8a5a38'), lo = C('#4a2c1b'); let id = 0;
+    for (let row = 0; row < 2; row++) { const N = row ? 44 : 50; for (let i = 0; i < N; i++) { const s = i * 3.1 + row * 97, r = k => rnd(s + k * 7.3), th = lerp(-1.95, 1.95, (i + .5 + (r(1) - .5) * .7) / N), sx = Math.sin(th), cz = -Math.cos(th), over = Math.max(0, Math.abs(th) - 1.35), A = [.0955 + row * .0045, .1140 + row * .0045], len = (.062 + .036 * r(2)) * (1 - .35 * over) * (row ? .82 : 1), w = .0040 + .0032 * r(3), lean = (r(4) - .5) * .026 + (r(4) > .5 ? 1 : -1) * .003, tuck = .010 + .016 * r(5), flick = r(6) > .72 ? .014 : 0, y0 = .083 - .006 * r(7), seed = (++id * .618) % 1, c = base.clone().lerp(r(8) > .55 ? hi : lo, .55 * r(9)), out = V(sx, 0, cz), tan = V(cz, 0, -sx).multiplyScalar(-1), st = pos.length / 3;
+      for (let k = 0; k <= NS; k++) { const u = k / NS, bulge = .0045 * Math.sin(u * PI * .9), p = V(sx * A[0], y0 - len * u, cz * A[1]).addScaledVector(out, bulge - tuck * u * u + flick * u ** 4 - .006 * (1 - u) ** 3).addScaledVector(tan, lean * u * u), W = w * (.75 + .5 * Math.sin(Math.min(1, u * 1.4) * PI * .5)) * Math.pow(1 - u, .55) + .0002; for (let j = 0; j < NR; j++) { const q = j / NR * TAU, x = Math.cos(q) * W, y = Math.sin(q) * W * .55, v = p.clone().addScaledVector(tan, x).addScaledVector(out, y); pos.push(v.x, v.y, v.z); const m = 1 - .22 * (1 - u) * (1 - u); col.push(c.r * m, c.g * m, c.b * m); sw.push(.07 * u * u); al.push(x * 1000, y * 1000, u, seed); } }
+      for (let k = 0; k < NS; k++) for (let j = 0; j < NR; j++) { const q = st + k * NR + j, e = st + k * NR + (j + 1) % NR; ix.push(q, e, q + NR, e, e + NR, q + NR); } } }
+    const g = WISPS = new T3.BufferGeometry(); for (const [n, d, k] of [['position', pos, 3], ['color', col, 3], ['sway', sw, 1], ['aLock', al, 4]]) g.setAttribute(n, new T3.Float32BufferAttribute(d, k)); g.setIndex(ix); g.computeVertexNormals(); }
+  const m = solid(WISPS, toon({ vc: 1, sway: 1, side: T3.DoubleSide, lock: 1 }), { sway: 1 }); a.b.head.add(m); a.hat.wisps = m; return m;
+}
