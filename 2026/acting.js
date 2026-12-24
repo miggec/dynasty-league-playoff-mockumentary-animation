@@ -29,8 +29,8 @@ function toothed(geo) {
 const TOOTH = `
 if(vTooth.z>.5){float x=abs(vTooth.x),v=vTooth.y,lo=step(1.5,vTooth.z);vec4 e=mix(vec4(8.2,14.6,21.6,28.),vec4(5.2,10.8,17.4,24.),lo);
   float a=x<e.x?0.:x<e.y?e.x:x<e.z?e.y:x<e.w?e.z:e.w,b=x<e.x?e.x:x<e.y?e.y:x<e.z?e.z:x<e.w?e.w:e.w+7.,d=min(x-a,b-x),m=(x-a)/(b-a);
-  float aa=max(fwidth(x),.05),gap=1.-smoothstep(.10,.34+aa,d-.22*smoothstep(.5,.0,v)*(1.-lo)),gum=smoothstep(-.02,.03,v-(.80-.16*pow(abs(m*2.-1.),2.5))),corner=step(d,1.3*max(0.,1.-v/.10))*step(v,.10);
-  diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.46,.40),gap*.85)*(1.-.30*smoothstep(9.,24.,x))*(1.-.10*v);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.17,.17),gum);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.03,.04),corner);}`;
+  float aa=max(fwidth(x),.05),gap=1.-smoothstep(.10,.34+aa,d-.22*smoothstep(.5,.0,v)*(1.-lo)),gum=smoothstep(-.02,.03,v-(.80-.16*pow(abs(m*2.-1.),2.5))),corner=step(d,.6*max(0.,1.-v/.07))*step(v,.07);
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.46,.40),gap*.85)*(1.-.30*smoothstep(9.,24.,x))*(1.-.10*v);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.20,.18),gum);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.10,.09),corner);}`;
 // how deep each crease is, from what the muscles are doing
 function crease(o) {
   const u = o.face0.material.userData.cr; if (!u) return; const V = o.face0.morphTargetInfluences, g = n => Math.max(0, V[o.mi[n]] || 0), c = x => clamp(x), A = o.A;
