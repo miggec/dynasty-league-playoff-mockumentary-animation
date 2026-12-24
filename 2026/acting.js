@@ -66,10 +66,10 @@ function hand(p, s, g, f, n, F, o = {}) {
 }
 // fingertips feel for a level surface: each finger bends or straightens at the knuckle until it touches (w = how much it wants to), and never goes through it
 function feel(p, s, F, y, w = 1, r = .0085) {
-  const q = s === 'L' ? 1 : -1, b = p.b, H = b['hand' + s], D = PI / 180, h = _hm, O = Float32Array.from(F); p.root.updateMatrixWorld(true); r *= p.s;
+  const q = s === 'L' ? 1 : -1, b = p.b, H = b['hand' + s], D = PI / 180, h = _hm, O = Float32Array.from(F); let sink = 0; p.root.updateMatrixWorld(true); r *= p.s;
   'impk'.split('').forEach((f, i) => { const j = i * 4, B = ['a', 'b', 'c'].map(c => b[f + c + s].position), tl = B[2].length() * .92, low = d => { h.q.setFromEuler(new T3.Euler(-F[j + 3] * D, 0, -(F[j] + d) * D * q, 'XZY')); h.p.copy(B[1]).applyQuaternion(h.q).add(B[0]); let m = h.w.copy(h.p).applyMatrix4(H.matrixWorld).y; h.r.setFromAxisAngle(h.z.set(0, 0, 1), -(F[j + 1] + d * .35) * D * q); h.q.multiply(h.r); h.x.copy(B[2]).applyQuaternion(h.q).add(h.p); m = Math.min(m, h.w.copy(h.x).applyMatrix4(H.matrixWorld).y); h.r.setFromAxisAngle(h.z, -(F[j + 2] + d * .2) * D * q); h.q.multiply(h.r); h.y.set(0, -tl, 0).applyQuaternion(h.q).add(h.x); return Math.min(m, h.w.copy(h.y).applyMatrix4(H.matrixWorld).y) - y - r; };
-    const l0 = low(0); let d = 0; if (l0 < 0 || w > 0) { let a = -45, c = 60; if (low(a) < 0) d = a; else if (low(c) > 0) d = l0 > .05 ? 0 : c * .4; else { for (let k = 0; k < 9; k++) { const m = (a + c) / 2; low(m) > 0 ? a = m : c = m; } d = a; } } if (l0 >= 0) d *= w; O[j] = F[j] + d; O[j + 1] = F[j + 1] + d * .35; O[j + 2] = F[j + 2] + d * .2; });
-  p.rest.fing[s] = O; drive(b, p.rest); return p;
+    const l0 = low(0); let d = 0; if (l0 < 0 || w > 0) for (let k = 0; k < 4; k++) { const l = low(d), g = Math.min(-7e-4, (low(d + 2) - l) / 2); d = clamp(d - .9 * l / g, -16, 22); } d *= lerp(1, w, ss(-.002, .006, l0)); sink = Math.max(sink, -low(d)); O[j] = F[j] + d; O[j + 1] = F[j + 1] + d * .35; O[j + 2] = F[j + 2] + d * .2; });
+  p.rest.fing[s] = O; drive(b, p.rest); return sink; // how far the lowest fingertip is still under the surface
 }
 // a hand's whole part: [[time, x, y, z, aim, pose], ...] for the right hand; mirrored for the left. Aims: [fingers x, y, z, how much they follow the forearm, palm x, y, z]
 const AIM = { table: [.28, -.04, 1, 0, 0, -1, .05], fist: [.30, 0, 1, 0, 1, -.1, -.15], up: [.1, 1, .25, .4, 1, 0, .05], show: [.05, 1, .12, .1, 0, 0, 1], cup: [.35, .30, 1, .3, .25, 1, 0], air: [.2, 0, 1, .5, 0, -1, .1], head: [.35, .85, -.35, .1, .9, 0, .3], chest: [1, .15, .05, .2, 0, 0, -1], jab: [.05, .10, 1, .6, .5, -.8, 0], over: [.7, -.05, .7, 0, 0, -1, 0] };
@@ -98,7 +98,10 @@ const SWEAT = [[[.052, .052]], [[-.020, .064]], [[.018, .060]], [[-.056, .046]],
 const sweatAt = (v, seed = 0) => SWEAT.map((r, k) => { if (r.length < 2) return 0; const T = 5.2 + k, u = ((v + seed * 1.7 + k * 2.3) % T + T) % T; return u < 1.6 ? .001 + .02 * u : u < 3.4 ? .03 + .97 * ss(1.6, 3.4, u) ** 1.3 : 1 + (u - 3.4) * .3; });
 const TEARS = [1, -1].map(s => [[s * .024, -.013], [s * .026, -.030], [s * .034, -.050], [s * .035, -.070], [s * .030, -.090], [s * .024, -.108]]);
 // fingertip to a point: place the hand, see where the finger is, and move it the rest of the way
-function touch(p, s, k, bone, tgt, w = 1, o) { hand(p, s, k.g, k.f, k.n, k.F, o); if (w <= 0) return; p.root.updateMatrixWorld(true); const b = p.b[bone + s], q = b.localToWorld(V(0, -b.position.length() * .85, 0)); hand(p, s, k.g.map((c, i) => c + (tgt[i] - q.getComponent(i)) * w), k.f, k.n, k.F, o); }
+function touch(p, s, k, bone, tgt, w = 1, o, ease = 1) {
+  if (ease <= 0) return; const from = ease < 1 && ['arm', 'fore', 'hand'].map(n => p.b[n + s].quaternion.clone()), F0 = p.rest.fing?.[s] || HANDS.relax; hand(p, s, k.g, k.f, k.n, k.F, o); if (w > 0) { p.root.updateMatrixWorld(true); const b = p.b[bone + s], q = b.localToWorld(V(0, -b.position.length() * .85, 0)); hand(p, s, k.g.map((c, i) => c + (tgt[i] - q.getComponent(i)) * w), k.f, k.n, k.F, o); }
+  if (from) { ['arm', 'fore', 'hand'].forEach((n, i) => { const Q = p.b[n + s].quaternion, e = Q.clone(); Q.copy(from[i]).slerp(e, ease); }); p.rest.fing[s] = mixH(F0, k.F, ease); drive(p.b, p.rest); } // on the way: every joint turns from where it was
+}
 // the same as hand() and touch(), but eased in from wherever the arm already is
 function easeHand(p, s, k, w, o) { if (w <= 0) return; if (w >= 1) return hand(p, s, k.g, k.f, k.n, k.F, o); p.root.updateMatrixWorld(true); const q = s === 'L' ? 1 : -1, H = p.b['hand' + s], Q = H.getWorldQuaternion(new T3.Quaternion()), f0 = V(0, -1, 0).applyQuaternion(Q), n0 = V(-q, 0, 0).applyQuaternion(Q), g0 = p.wp('hand' + s).addScaledVector(f0, .055 * p.s), F0 = p.rest.fing?.[s] || HANDS.relax, m = (a, b) => a.toArray().map((c, i) => lerp(c, b[i], w)); hand(p, s, m(g0, k.g), [...m(f0, k.f), (k.f[3] || 0) * w], m(n0, k.n), mixH(F0, k.F, ss(.2, 1, w)), o); }
 // a direction given in the person's own terms (left, up, forward)
