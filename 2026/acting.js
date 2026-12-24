@@ -24,10 +24,16 @@ function creased(m) {
 function toothed(geo) {
   if (geo.attributes.aTooth) return; const u = geo.attributes.uv, P = geo.attributes.position, I = [], T = new Float32Array(u.count * 3); for (let i = 0; i < u.count; i++) if (Math.abs(u.getX(i) - 2.5 / 16) < .004 && (u.getY(i) > .975 || u.getY(i) < .025)) I.push(i);
   if (I.length === 60) for (let s = 0; s < 2; s++) { const q = I.slice(s * 30, s * 30 + 30), c = q.reduce((a, i) => a + P.getX(i), 0) / 30; q.forEach((i, k) => { T[i * 3] = (P.getX(i) - c) * 1000; T[i * 3 + 1] = s ? 1 - k % 2 : k % 2; T[i * 3 + 2] = s + 1; }); }
+  const W = []; for (let i = 0; i < u.count; i++) if (Math.abs(u.getX(i) - 5.5 / 16) < .02 && (u.getY(i) > .965 || u.getY(i) < .035)) W.push(i); // the eyebrows: how far along (0 to 10) and how far up (0 to 1)
+  if (W.length === 110) W.forEach((i, k) => { const q = k % 55; T[i * 3] = q / 5 | 0; T[i * 3 + 1] = q % 5 / 4; T[i * 3 + 2] = k < 55 ? -1 : -2; });
   geo.setAttribute('aTooth', new T3.BufferAttribute(T, 3)); return I.length;
 }
 const TOOTH = `
-if(vTooth.z>.5){float x=abs(vTooth.x),v=vTooth.y,lo=step(1.5,vTooth.z);vec4 e=mix(vec4(8.2,14.6,21.6,28.),vec4(5.2,10.8,17.4,24.),lo);
+if(vTooth.z<-.5){float x=vTooth.x,v=vTooth.y,sd=vTooth.z*17.,q=x*3.4-(v-.5)*mix(.6,5.2,smoothstep(0.,7.,x)),px=max(fwidth(q),.001),f=1.-smoothstep(.5,1.6,px);
+  vec2 k=vec2(floor(q),sd);float r1=fract(sin(dot(k,vec2(12.98,78.23)))*43758.5),r2=fract(r1*91.7),r3=fract(r1*37.3),e=abs(fract(q)-.5)*2.,thin=smoothstep(.55,1.,x)*(1.-.5*smoothstep(8.,10.,x));
+  float top=.80+.20*r1-.16*e*e,low=.05+.17*r2+.10*e*e;if(f>.2&&(v>top||v<low||x<.75*r3*(1.-.6*v)+.10))discard;
+  diffuseColor.rgb*=mix(1.,.74+.62*r3-.30*smoothstep(.55,1.,e),f)*(1.+.25*(v-.4)*thin);}
+else if(vTooth.z>.5){float x=abs(vTooth.x),v=vTooth.y,lo=step(1.5,vTooth.z);vec4 e=mix(vec4(8.2,14.6,21.6,28.),vec4(5.2,10.8,17.4,24.),lo);
   float a=x<e.x?0.:x<e.y?e.x:x<e.z?e.y:x<e.w?e.z:e.w,b=x<e.x?e.x:x<e.y?e.y:x<e.z?e.z:x<e.w?e.w:e.w+7.,d=min(x-a,b-x),m=(x-a)/(b-a);
   float aa=max(fwidth(x),.05),gap=1.-smoothstep(.10,.34+aa,d-.22*smoothstep(.5,.0,v)*(1.-lo)),gum=smoothstep(-.02,.03,v-(.80-.16*pow(abs(m*2.-1.),2.5))),corner=step(d,.6*max(0.,1.-v/.07))*step(v,.07);
   diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.46,.40),gap*.85)*(1.-.30*smoothstep(9.,24.,x))*(1.-.10*v);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.20,.18),gum);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.10,.09),corner);}`;
