@@ -43,7 +43,12 @@ function toon(o = {}) {
       float fd=length(vViewPosition);outgoingLight=mix(outgoingLight,uFogC,1.-exp(-uFogD*uFogD*fd*fd));
       #include <opaque_fragment>`); if (o.pit) s.fragmentShader = s.fragmentShader.replace('vec3 rd=', 'float sleeve=max(step(.5,vMapUv.x)*step(vMapUv.x,.75)*step(vMapUv.y,.5),step(.75,vMapUv.x)*step(.5,vMapUv.y)*step(vMapUv.y,.5625));\nvec3 rd=').replace('outgoingLight+=uRim', 'rm=mix(rm,.42*smoothstep(.50,.92,fr)*step(-.1,dot(normal,rd)),sleeve);{float hd=step(.75,vMapUv.x)*sleeve,lm=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight*=mix(1.,min(1.,(.34+.30*(1.-exp(-max(0.,lm-.34)/.30)))/max(lm,.001)),hd*step(.34,lm));}outgoingLight+=uRim').replace('rm*uRimAmt', 'rm*vPit*(1.-step(.75,vMapUv.x)*step(.562,vMapUv.y)*step(vMapUv.y,.75))*uRimAmt');
   };
-  m.customProgramCacheKey = () => 'toon' + (o.sway ? 1 : 0) + (o.pit ? 'p' : '');
+  if (o.lock) { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aLock;varying vec4 vLock;').replace('#include <begin_vertex>', '').replace('vec3 transformed=swayed(position);', 'vec3 transformed=swayed(position);vLock=aLock;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLock;float lh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+vec2(1,1)),f.x),f.y);}')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {vec2 q=vLock.xy+vLock.w*37.+vLock.z*vec2(.9,-.7);float w=max(length(dFdx(vLock.xy)),length(dFdy(vLock.xy))),a=ln(q*.75),b=ln(q*1.9+7.),fa=1.-smoothstep(.45,1.1,w),fb=1.-smoothstep(.18,.5,w);
+      float v=(a-.5)*fa*.75+(b-.5)*fb*.75;diffuseColor.rgb*=clamp(1.+v*1.15,.5,1.5)*(1.-.22*fa*smoothstep(.16,.0,abs(a-.42)))*(.90+.20*fract(vLock.w*7.31))*mix(1.,mix(.86,1.10,smoothstep(.0,.8,vLock.z)),step(.0,vLock.z));}`); }; }
+  m.customProgramCacheKey = () => 'toon' + (o.sway ? 1 : 0) + (o.pit ? 'p' : '') + (o.lock ? 'l' : '');
   return m;
 }
 const flat = (color, o = {}) => new T3.ShaderMaterial({ side: o.side || T3.FrontSide, transparent: !!(o.alpha || o.add || o.map), depthWrite: !(o.alpha || o.add || o.map) || !!o.dw, blending: o.add ? T3.AdditiveBlending : T3.NormalBlending,
