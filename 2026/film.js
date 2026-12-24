@@ -70,7 +70,8 @@ function score(g, A, B2, sa, sb, t, o = {}) {
   if (o.tag) { g.fillStyle = INK; const q = 220 * s; g.fillRect(cx - q / 2, y + h / 2 + 5, q, 32 * s); txt(g, o.tag, cx, y + h / 2 + 5 + 17 * s, 25 * s, { f: SA, max: q - 14 }); } g.restore();
 }
 // player credit: real name and what just happened
-function credit(g, name, sub, t, d, o = {}) { if (t < 0 || t > d) return; const k = out3(t / .3) * (1 - in3((t - d + .25) / .25)), x = (wide() ? 70 : 34) - (1 - k) * 500, y = o.y ?? (wide() ? 176 : 330); g.save(); g.translate(x, y); g.transform(1, 0, -.14, 1, 0, 0); g.fillStyle = INK; g.fillRect(-14, -36, 430, 88); g.fillStyle = o.c || RED; g.fillRect(-14, -36, 9, 88); g.restore(); txt(g, name, x + 8, y - 8, 36, { al: 'left', max: 380 }); txt(g, sub, x + 3, y + 30, 28, { al: 'left', f: SA, c: '#ffe27a', max: 390 }); }
+// who made the play: under the score, or on a phone held upright, on the turf at the bottom, clear of the players
+function credit(g, name, sub, t, d, o = {}) { if (t < 0 || t > d) return; const k = out3(t / .3) * (1 - in3((t - d + .25) / .25)), x = (wide() ? 70 : 34) - (1 - k) * 500, y = o.y ?? (innerHeight >= innerWidth ? 648 : 176); g.save(); g.translate(x, y); g.transform(1, 0, -.14, 1, 0, 0); g.fillStyle = INK; g.fillRect(-14, -36, 430, 88); g.fillStyle = o.c || RED; g.fillRect(-14, -36, 9, 88); g.restore(); txt(g, name, x + 8, y - 8, 36, { al: 'left', max: 380 }); txt(g, sub, x + 3, y + 30, 28, { al: 'left', f: SA, c: '#ffe27a', max: 390 }); }
 const plus = (g, v, x, y, t, c = '#ffe27a') => { if (t < 0 || t > 1.5) return; slam(g, (v > 0 ? '+' : '') + v.toFixed(2), x, y - 40 * out3(t / 1.5), 74, t, { c, f: SA, end: 1.5, sw: 12 }); };
 // the anime name card
 function nameCard(g, id, role, t, o = {}) { const T = TEAM[id]; if (t < 0) return; const k = out3(t / .35), q = out3((t - .12) / .35), y = 92, R = o.right, w2 = wide() ? 500 : W * .8, X0 = R ? W - w2 * k : -80 + (k - 1) * w2;
