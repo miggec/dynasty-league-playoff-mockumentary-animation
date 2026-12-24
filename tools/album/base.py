@@ -6,7 +6,7 @@ GAMES=D['games']; REG=[g for g in GAMES if not g[6]]; PLAY=[g for g in GAMES if 
 CUR=['Phil','Nelms','Ben','Tommy','Rosen','Fiely',"O'Keefe",'Aaron','Miguel','George']; ALL=CUR+['wisegoldfish','LeGarretBlunt']
 ID={'Phil':'phil','Nelms':'nelms','Ben':'ben','Tommy':'tommy','Rosen':'rosen','Fiely':'fiely',"O'Keefe":'okeefe','Aaron':'aaron','Miguel':'miguel','George':'george','wisegoldfish':'wise','LeGarretBlunt':'blunt'}
 COL=dict(phil='#ffd23f',nelms='#f58f7f',ben='#ffab4a',tommy='#c5cbd6',rosen='#8bb0f5',fiely='#7ccbf4',okeefe='#f7936a',aaron='#f4b8a0',miguel='#7fd6c4',george='#a9b9ff',wise='#a9e08b',blunt='#cfc6e6')
-PAGES=[('index.html','Cover','#ff7152'),('managers.html','Managers','#8fd3f0'),('seasons.html','Seasons','#73d0c8'),('trades.html','Trades','#ffcf33'),('records.html','Records','#8adbb0'),('rivalries.html','Rivalries','#ff9fb5'),('whatif.html','What if','#ffab5e'),('drafts.html','Drafts','#c3b4f5'),('passports.html','Passports','#eebf8c'),('ledger.html','Every trade','#d7e65a'),('honours.html','Honours','#ffd98a'),('quiz.html','Quiz','#ff8f9c')]
+PAGES=[('index.html','Cover','#ff7152'),('lastfour.html','Last four','#b9e3a0'),('managers.html','Managers','#8fd3f0'),('seasons.html','Seasons','#73d0c8'),('trades.html','Trades','#ffcf33'),('records.html','Records','#8adbb0'),('rivalries.html','Rivalries','#ff9fb5'),('whatif.html','What if','#ffab5e'),('drafts.html','Drafts','#c3b4f5'),('passports.html','Passports','#eebf8c'),('ledger.html','Every trade','#d7e65a'),('honours.html','Honours','#ffd98a'),('quiz.html','Quiz','#ff8f9c')]
 CNAME=dict((p,c) for p,_,c in PAGES)
 def img(o,mood='',size=480,alt=None,lazy=True):
     i=ID[o]
