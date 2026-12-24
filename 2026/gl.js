@@ -41,7 +41,7 @@ function toon(o = {}) {
       float rm=smoothstep(.56,.64,fr*(.55+.6*max(0.,dot(normal,rd))+.12))*step(-.1,dot(normal,rd))*(1.-.7*smoothstep(.985,.998,dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)));
       outgoingLight+=uRim*rm*uRimAmt*(.35+.65*dot(diffuseColor.rgb,vec3(.33)));
       float fd=length(vViewPosition);outgoingLight=mix(outgoingLight,uFogC,1.-exp(-uFogD*uFogD*fd*fd));
-      #include <opaque_fragment>`); if (o.pit) s.fragmentShader = s.fragmentShader.replace('rm*uRimAmt', 'rm*vPit*(1.-step(.75,vMapUv.x)*step(.562,vMapUv.y)*step(vMapUv.y,.75))*uRimAmt');
+      #include <opaque_fragment>`); if (o.pit) s.fragmentShader = s.fragmentShader.replace('vec3 rd=', 'float sleeve=max(step(.5,vMapUv.x)*step(vMapUv.x,.75)*step(vMapUv.y,.5),step(.75,vMapUv.x)*step(.5,vMapUv.y)*step(vMapUv.y,.5625));\nvec3 rd=').replace('outgoingLight+=uRim', 'rm=mix(rm,.42*smoothstep(.50,.92,fr)*step(-.1,dot(normal,rd)),sleeve);{float hd=step(.75,vMapUv.x)*sleeve,lm=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight*=mix(1.,min(1.,(.34+.30*(1.-exp(-max(0.,lm-.34)/.30)))/max(lm,.001)),hd*step(.34,lm));}outgoingLight+=uRim').replace('rm*uRimAmt', 'rm*vPit*(1.-step(.75,vMapUv.x)*step(.562,vMapUv.y)*step(vMapUv.y,.75))*uRimAmt');
   };
   m.customProgramCacheKey = () => 'toon' + (o.sway ? 1 : 0) + (o.pit ? 'p' : '');
   return m;
