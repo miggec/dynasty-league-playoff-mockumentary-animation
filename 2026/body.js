@@ -47,6 +47,7 @@ function drive(b, R) {
     part(b['uarm' + s].quaternion, A.quaternion, .35); part(b['fore1' + s].quaternion, b['fore' + s].quaternion, .4); part(b['leg1' + s].quaternion, b['leg' + s].quaternion, .4);
     const f1 = b['f1' + s].rotation.z, f2 = b['f2' + s].rotation.z; 'impk'.split('').forEach((f, i) => { const k = .86 + i * .07; b[f + 'a' + s].rotation.set((i - 1.3) * -.07 * (1 - Math.min(1, Math.abs(f1))), 0, f1 * k); b[f + 'b' + s].rotation.z = f2 * k; b[f + 'c' + s].rotation.z = f2 * .62; });
     const t = b['th' + s].rotation, fist = ss(.55, 1, Math.abs(f1) / 1.5); b['thb' + s].rotation.set(lerp(t.x * .4, .40, fist), 0, t.z * .5 * (1 - fist)); b['thc' + s].rotation.set(lerp(t.x * .4, .60, fist), 0, t.z * .7 * (1 - fist)); // in a fist the thumb folds across the front of the fingers
+    if (R.fing && R.fing[s]) fingers(b, s, R.fing[s]); // a hand with its own finger pose
   }
 }
 // Elbows. Poses and reaches say where a hand goes; this decides where the elbow can be. It swings the elbow around the line from shoulder to hand
@@ -81,7 +82,7 @@ function Actor(id, o = {}) {
 }
 Actor.prototype = Object.create(Puppet.prototype);
 Object.assign(Actor.prototype, {
-  pose(p) { const r = this.rest; this.p = p; const q = this.rest; const keep = this.rest; this.rest = [r.hips]; Puppet.prototype.pose.call(this, p); this.rest = keep; if (!this.rawArms) elbows(this.b); drive(this.b, q); return this; },
+  pose(p) { const r = this.rest; this.p = p; r.fing = null; const q = this.rest; const keep = this.rest; this.rest = [r.hips]; Puppet.prototype.pose.call(this, p); this.rest = keep; if (!this.rawArms) elbows(this.b); drive(this.b, q); return this; },
   reach(side, tgt, w = 1, pole, leg) {
     if (w <= 0) return this; const arm = !leg && !this.rawArms, H = this.b['hand' + side], F = this.b['fore' + side], q = side === 'L' ? 1 : -1, i = q > 0 ? 18 : 32, tw = arm ? lerp(2 * Math.atan2(F.quaternion.y, F.quaternion.w), this.p[i + 1] * q, Math.min(1, w)) : 0, h0 = arm && H.quaternion.clone();
     for (let k = 0; k < (leg ? 1 : 2); k++) { Puppet.prototype.reach.call(this, side, tgt, w, pole, leg); if (arm) { elbows(this.b, side, tw); H.rotation.set(-this.p[i + 2], 0, this.p[i + 3] * q); H.quaternion.slerp(h0, 1 - Math.min(1, w)); } if (w < 1) break; drive(this.b, this.rest); } return this;
