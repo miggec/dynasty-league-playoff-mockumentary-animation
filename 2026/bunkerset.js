@@ -127,3 +127,12 @@ function dialUp(ph) {
   const P = []; for (let i = 0; i <= 260; i++) { const u = i / 260, a = u * TAU * 22, r = .0065 * Math.min(1, u * 14, (1 - u) * 14), x = lerp(-.150, -.105, u), y = lerp(.135, .020, u) - .10 * Math.sin(u * PI) * .55, z = -.02 - .10 * Math.sin(u * PI); P.push(V(x - .05 * Math.sin(u * PI) + r * Math.cos(a), Math.max(.008, y + r * Math.sin(a)), z + r * .4 * Math.sin(a))); }
   const cord = new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(P), 520, .0021, 5), toon({ color: '#1b1b20', glow: '#0b0b0e' })); cord.castShadow = true; ph.add(cord); return ph;
 }
+
+// the horse outranks nobody, but it has the hat: soft crown, piping, band, a shiny peak and a badge
+function horseCap() {
+  const prof = (P, c, o = {}) => solid(new T3.LatheGeometry(P.map(p => new T3.Vector2(...p)), 56), toon({ color: c, side: T3.DoubleSide }), o), ring = (r, y, c, k = .0045) => { const t = new T3.Mesh(new T3.TorusGeometry(r, k, 7, 56), toon({ color: c })); t.rotation.x = PI / 2; t.position.y = y; return t; };
+  const g = group(prof([[.0001, .1365], [.05, .1375], [.11, .1385], [.150, .1375], [.166, .131], [.170, .121], [.164, .108], [.146, .094], [.131, .084]], '#22408c'), prof([[.131, .085], [.1335, .083], [.1325, .034], [.128, .034]], '#17171c'), ring(.1665, .131, '#b8202c'), ring(.1335, .084, '#b8202c', .0035));
+  const N = 22, M = 5, pos = [], ix = []; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const a = lerp(-1.12, 1.12, i / N), u = j / M, r = .131 + .062 * u * Math.pow(Math.max(0, Math.cos(a * 1.38)), .55); pos.push(Math.sin(a) * r, .040 - .030 * u * u - .012 * u, Math.cos(a) * r); } for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const G = new T3.BufferGeometry(); G.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); G.setIndex(ix); G.computeVertexNormals(); const peak = solid(G, toon({ color: '#1a1a20', side: T3.DoubleSide })); const badge = solid(new T3.SphereGeometry(.018, 18, 12), toon({ color: '#ffcf3f' })); badge.scale.set(1.15, .8, .5); badge.position.set(0, .108, .160); g.add(peak, badge);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, c = new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3([[.012, .1378], [.08, .1388], [.150, .1383], [.165, .1325]].map(([r, y]) => V(Math.cos(a) * r, y, Math.sin(a) * r))), 14, .0011, 4), toon({ color: '#132552' })); g.add(c); } return g;
+}
