@@ -95,7 +95,7 @@ def build():
     odd=''.join(f'<div><div class="faces">{"".join(face(o) for o in f)}</div><h3>{t}</h3><p>{x}</p></div>' for f,t,x in ODD)
     ODDN=len(ODD)
     body=f'''<section style="padding-bottom:0"><div class="w"><h1>Trades</h1><p class="lead">109 of them so far. A trade calculator will tell you what a player is worth today. This page is about what people were trying to do, and whether it worked in the season they were trying to do it in.</p></div></section>
-<section><div class="w"><h2>Highlights</h2>{"".join(WIN)}</div></section>
+<section><div class="w">{scene('stall','Tommy behind a market stall selling second-hand helmets, with signs reading 2nd, 1st + 4th, 2 for £2 and No returns.','Open seven days.')}<h2 style="margin-top:1.2em">Highlights</h2>{"".join(WIN)}</div></section>
 <section style="background:#ff9a5c"><div class="w"><h2>Lowlights</h2><p class="lead">Every one of these was somebody else’s highlight.</p>{"".join(LOSE)}</div></section>
 <section class="paper"><div class="w"><h2>Follow the thing</h2><p class="lead">Three assets, passed from hand to hand.</p><div class="cols three"><div><h3>The Gibbs pick</h3>{C1}</div><div><h3>The first pick of 2024</h3>{C2}</div><div><h3>Drake Maye, a love story</h3>{C3}</div></div></div></section>
 <section><div class="w"><h2>Small print</h2><div class="facts">{odd}</div></div></section>

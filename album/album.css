@@ -132,3 +132,4 @@ footer :focus-visible{outline-color:#fff}
 .scores svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .readout{min-height:3.2em;margin:12px 0 0;font-weight:700}
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700;margin-top:18px}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--ink);margin-right:8px;vertical-align:-1px}.key .won i{background:var(--ink)}
+.scene{margin:clamp(28px,4vw,48px) 0}.scene img{display:block;width:100%;height:auto;border:8px solid #fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.28);box-sizing:border-box}.scene figcaption{font-weight:700;margin-top:10px}

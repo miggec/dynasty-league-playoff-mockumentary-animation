@@ -83,6 +83,9 @@ def stats(o):
             w+=p>q;l+=p<q;pf+=p; b=max(b,(p,y,k,op)); lo=min(lo,(p,y,k,op))
     return w,l,pf/(w+l),b,lo
 def build():
+    SC={'Nelms':scene('mine','Nelms in his mine shaft at night, behind a laptop that reads 03:12.','The night shift.'),
+        'Miguel':scene('vault','Miguel celebrating behind a heap of draft picks in a vault.','Miguel at home with his picks.'),
+        'Rosen':scene('office','Rosen’s desk: an empty chair, cobwebs, unopened trade offers and a calendar that says trades 0, waivers 0, wins 6.','Rosen’s office, 2026.')}
     order=['Ben','Nelms','Tommy','Miguel','Fiely','Phil','Rosen','Aaron','George',"O'Keefe",'wisegoldfish','LeGarretBlunt']
     J=''.join(f'<li><a href="#{o.lower().replace(chr(39),"")}">{face(o)}<br>{o.replace(chr(39),"’")}</a></li>' for o in order)
     R=''
@@ -95,6 +98,6 @@ def build():
             life+=f'<li class="{c}"><span class="s">{s}</span>{y}{"<br>champion" if c=="champ" else "<br>toilet" if c=="bowl" else ""}</li>'
         ch=o in CH.values()
         st=[('Record',f'{w}–{l}'),('Points a game',f'{av:.1f}'),('Best',f'{b[0]:.2f} v {b[3]}, {b[1]}'),('Worst',f'{lo[0]:.2f} v {lo[3]}, {lo[1]}'),('Top scorer',TOP[o]),('Trades',TRD[o]),('Players signed',ADDS[o])]
-        R+=f'<article class="prof" id="{o.lower().replace(chr(39),"")}"><div>{stk(o,"",n,ch)}<dl class="stat">{"".join(f"<dt>{a}</dt><dd>{str(c).replace(chr(39),chr(8217))}</dd>" for a,c in st)}</dl></div><div><h2>{n}</h2><p class="role">{ROLE[o]}</p><ol class="life" aria-label="Regular-season finish by year">{life}</ol><div class="tales">{"".join(f"<p><b>{a}</b> {c}</p>" for a,c in T[o])}</div></div></article>'
+        R+=f'<article class="prof" id="{o.lower().replace(chr(39),"")}"><div>{stk(o,"",n,ch)}<dl class="stat">{"".join(f"<dt>{a}</dt><dd>{str(c).replace(chr(39),chr(8217))}</dd>" for a,c in st)}</dl></div><div><h2>{n}</h2><p class="role">{ROLE[o]}</p><ol class="life" aria-label="Regular-season finish by year">{life}</ol><div class="tales">{"".join(f"<p><b>{a}</b> {c}</p>" for a,c in T[o])}</div></div></article>{SC.get(o,"")}'
     body=f'<section style="padding-bottom:0"><div class="w"><h1>The managers</h1><p class="lead">In order of regular-season winning percentage, which is the last time this page will be fair. The strip under each name shows where they finished in the table each year. Shiny stickers are for champions.</p><ul class="jump">{J}</ul></div></section><div class="w">{R}</div>'
     page('managers.html','The managers','Ten managers and two predecessors: records, habits, best days and worst line-ups.',body)

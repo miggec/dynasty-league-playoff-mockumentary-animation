@@ -18,6 +18,9 @@ def num(): _n[0]+=1; return _n[0]
 def stk(o,mood='',cap=None,foil=False,lazy=True):
     """a sticker: white border, flat colour, cartoon, caption and album number"""
     return f'<figure class="stk{" foil" if foil else ""}" style="--c:{COL[ID[o]]}"><div class="f">{img(o,mood,lazy=lazy)}</div><figcaption><span>{cap or o}</span><span class="no">{num()}</span></figcaption></figure>'
+def scene(name,alt,cap):
+    """a wide drawing from toon/scenes.js with a line underneath"""
+    return f'<figure class="scene"><img src="img/s-{name}.webp" width="1800" height="840" loading="lazy" alt="{html.escape(alt)}"><figcaption>{cap}</figcaption></figure>'
 def nav(cur):
     return '<nav class="nav" aria-label="Album pages"><div class="w">'+''.join(f'<a href="{"./" if p=="index.html" else p}"{" aria-current=page" if p==cur else ""} style="--bg:{c}">{t}</a>' for p,t,c in PAGES)+'</div></nav>'
 def page(f,title,desc,body,js='',extra=''):

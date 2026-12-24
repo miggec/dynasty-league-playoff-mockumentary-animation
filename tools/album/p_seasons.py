@@ -28,6 +28,7 @@ SS=[
 [('A quiet year','Rosen','No trades, no signings, no drops. Six wins, twice as many as the year before.'),('Two and thirteen','O&#8217;Keefe','Both wins came in consecutive weeks in October, over Miguel and Rosen.'),('The one-off','Miguel','175.42 against Aaron in week 14 is the best score of the season so far. Miguel finished seventh.')]),
 ]
 def build():
+    SCN={2025:scene('podium','Phil with the trophy on the top step, marked 7–8. Ben, 12–3, and Nelms, 11–4, below him looking sad.','The 2025 podium, with regular-season records.')}
     B=''
     for y,ch,bg,t,txt,bits in SS:
         N,r,w,pf,H=table(y); hl=ch or 'George'; pts=lambda o:' '.join(f'{(k+.5)/N*1000:.1f},{(p-.5)*34:.0f}' for k,p in enumerate(H[o]))
@@ -43,11 +44,11 @@ def build():
             fin=f'<details><summary>Line-ups in the final</summary><div class="cols" style="margin-top:18px">{col(a)}{col(b)}</div></details>'
         st=stk(ch,'win',f'{ch}, champion {y}',True) if ch else stk('George','sad','George, fifth')
         B+=f'''<section style="background:{bg}" id="y{y}"><div class="w"><p class="yr">{y}</p><div class="sn"><div class="st">{st}</div><div><h2>{t}</h2>{P(*txt.split("|"))}</div></div>
-<h3 class="ch">League position, week by week</h3><div class="bump" role="group" aria-label="{y} league table. Choose a team to trace it."><div class="pl"><div class="wk"><span>Week 1</span><span>Week {N}</span></div>{svg}<span class="cut" style="top:{24+cut*34}px"></span></div><ol>{btn}</ol></div><p class="tr" aria-live="polite">{ap(hl)} after each week: {", ".join(map(str,H[hl]))}.</p>
+{SCN.get(y,'')}<h3 class="ch">League position, week by week</h3><div class="bump" role="group" aria-label="{y} league table. Choose a team to trace it."><div class="pl"><div class="wk"><span>Week 1</span><span>Week {N}</span></div>{svg}<span class="cut" style="top:{24+cut*34}px"></span></div><ol>{btn}</ol></div><p class="tr" aria-live="polite">{ap(hl)} after each week: {", ".join(map(str,H[hl]))}.</p>
 <div class="facts">{"".join(f'<div>{face(o.replace("&#8217;",chr(39)))}<h3>{h}</h3><p>{x}</p></div>' for h,o,x in bits)}</div>
 {f'<div class="po"><h3>The playoffs</h3><table><tbody>{pl}</tbody></table>{fin}</div>' if po else '<div class="po"><h3>Still to play</h3><p>Semi-finals: Nelms v Tommy and Ben v Phil. Toilet bracket: O’Keefe v Miguel and Aaron v Rosen.</p></div>'}</div></section>'''
     jump=''.join(f'<a class="btn" href="#y{s[0]}">{s[0]}</a>' for s in SS)
-    body=f'<section style="padding-bottom:clamp(40px,5vw,64px)"><div class="w"><h1>Seasons</h1><p class="lead">Six years, one at a time. In each chart the line is a team’s place in the table after every week. Tap a name to follow a different one. The dashed line is the playoff cut.</p><div class="jmp">{jump}</div></div></section>{B}'
+    body=f'<section style="padding-bottom:clamp(40px,5vw,64px)"><div class="w"><h1>Seasons</h1><p class="lead">Six years, one at a time. In each chart the line is a team’s place in the table after every week. Tap a name to follow a different one. The dashed line is the playoff cut.</p><div class="jmp">{jump}</div></div></section>{B}<section class="paper"><div class="w"><h2>The other trophy</h2><p class="lead">George won the first toilet bowl and O’Keefe won the latest. The next one is already under way.</p>{scene('bowl','George and O’Keefe either side of a golden toilet on a plinth marked Loser.','Two winners.')}</div></section>'
     js='''<script>document.querySelectorAll('.bump').forEach(b=>{const go=o=>b.querySelectorAll('polyline').forEach(l=>{const on=l.dataset.o===o;l.classList.toggle('on',on);if(on)l.parentNode.append(l)});go(b.querySelector('[aria-pressed=true]').dataset.o);b.onclick=e=>{const t=e.target.closest('button');if(!t)return;b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===t));go(t.dataset.o);b.nextElementSibling.textContent=t.dataset.h}})</script>'''
     extra='''.jmp{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.jmp .btn{text-decoration:none;font-weight:800}
 .yr{font:900 clamp(92px,21vw,270px)/.78 Anybody,sans-serif;font-stretch:130%;margin:0 0 .28em -.03em;letter-spacing:-.03em}

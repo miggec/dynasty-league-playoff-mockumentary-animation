@@ -23,6 +23,7 @@ R('Tommy','LeGarretBlunt','Eight ways to lose','LeGarretBlunt lost to Tommy eigh
 R("O'Keefe",'Miguel','The one he can beat','O’Keefe has eight regular-season wins and three of them are against Miguel: 129.24 to 118.68, 93.54 to 76.00, and 87.18 to 60.56, which was his first win of 2026. Miguel got one back in the last week of this season, 92.02 to 74.42. They play again this week in the toilet bracket.',True),
 R('Miguel','Rosen','Two emperors, continued','Seven to three to Miguel, plus the 2022 final, plus 166.80 to 108.62 in last year’s toilet bracket. Drake London, whom Rosen traded to Miguel, scored 34.3 of the 150.90 that beat him in 2025.'),
 ]
+ST.insert(2,scene('tea','Aaron celebrating and George crying either side of an enormous mug. The teabag label reads 4–2.','George leads it four to two. Aaron picked his moment.'))
 def build():
     cur=ALL; 
     # grid
