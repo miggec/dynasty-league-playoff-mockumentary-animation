@@ -35,7 +35,7 @@ function looseGoggles(G) {
     // hang them from whatever is carrying them, so they stay with it when a move is smoothed
     hold(v) { if (!m.visible) return; const on = v < T.snap ? G.b.head : v < T.let ? G.b.handR : G.root.parent; if (m.parent !== on) on.add(m); G.root.updateMatrixWorld(true); m.matrix.copy(on.matrixWorld).invert().multiply(this.F); m.matrixWorldNeedsUpdate = true; } };
 }
-crewA('gen4', 'offb', '#d8a279', '#4a2f1c', '#294a80', { tint: '#6a4326', beard: '#6a4326', head: 1.1 }); crewA('aide2', 'offs', '#c98f68', '#1c1512', '#35579a', { tint: '#241a16', hide: ['hat'], s: .96, wide: .5 });
+crewA('gen4', 'offd', '#d8a279', '#4a2f1c', '#294a80', { tint: '#6a4326', beard: '#6a4326', head: 1.1 }); crewA('aide2', 'offe', '#c98f68', '#1c1512', '#35579a', { tint: '#241a16', s: .96, wide: .5 }); for (const [k, v] of [['gen1', .8], ['gen3', .9], ['gen4', .55], ['gen2', .25], ['georgeB', .12]]) ACT[k].age = v;
 chapter('He took it well', { cut: 1, caps: LINES.map(([a, b, s]) => [a + LEAD, b + LEAD, s, 'de']),
   cues: [[0, 'music', 'silence'], [0, 'fx', 'scratch'], [LEAD, 'say', 'downfall', VLEN], [LEAD + 35.02, 'fx', 'clack'], [LEAD + 48.46, 'fx', 'hit'], [LEAD + 52.5, 'fx', 'hit'], [LEAD + 74.4, 'fx', 'hit'], [LEAD + 85.45, 'fx', 'clang'], [LEAD + VLEN, 'fx', 'scratch']],
   parts: [[LEAD + VLEN + .4, w => {

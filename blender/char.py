@@ -38,7 +38,22 @@ js=lambda v:Vector((v[0],v[2],-v[1]))
 def arc(a,b): return a.normalized().rotation_difference(b.normalized()).to_matrix()
 def basis(y,z):
     y=y.normalized();z=(z-y*z.dot(y)).normalized();x=y.cross(z);return Matrix((x,y,z)).transposed()
+OLD={'closeL','closeR','wide','brow','worry','up','open','smile','sad','grit','purse','snarl'}
+RICH={'georgeB','offb','offs','offc','offd','offe'}  # close-up faces: one shape per muscle, left and right apart
 class Char:
+    def rich(c,deltas):
+        X=np.array([tuple(p) for p in c.co],np.float32);sd={'L':np.clip((X[:,0]+.011)/.022,0,1),'R':np.clip((.011-X[:,0])/.022,0,1)};sd={k:(v*v*(3-2*v))[:,None] for k,v in sd.items()};one=lambda n,k=1.:deltas([(n,k)]);d=c.delta
+        lips=np.array([any(n in g for n in('lips',)) for g in c.grp]);lc=X[lips].mean(0);nl=lambda n:{'L':n.replace('*','left'),'R':n.replace('*','right')}
+        for s in 'LR':
+            for k,n in (('browDn','eyebrows-*-down'),('browIn','eyebrows-*-inner-up'),('browOut','eyebrows-*-extern-up'),('squint','eye-*-slit')): d[k+s]=one(nl(n)[s])
+        ur,co,dp,rt=one('mouth-upward-retraction'),one('mouth-corner-puller'),one('mouth-depression'),one('mouth-retraction')
+        for s in 'LR': d['sneer'+s]=one(nl('nose-*-elevation')[s])+ur*sd[s]*.9;d['corn'+s]=co*sd[s];d['down'+s]=dp*sd[s];d['stretch'+s]=rt*sd[s]
+        d['pinch']=one('nose-compression');d['flare']=one('nose-left-dilatation')+one('nose-right-dilatation');d['press']=one('mouth-compression');d['evert']=one('mouth-eversion');d['chin']=one('mouth-elevation');d['prot']=one('mouth-protusion');d['part']=one('mouth-part-later');d['neck']=one('neck-platysma')
+        jw=np.linalg.norm(d['open'],axis=1);jw=np.clip(jw/np.percentile(jw[jw>1e-4],92),0,1)[:,None]
+        d['jawS']=jw*np.array([[.0075,0,0]],np.float32);d['jawF']=jw*np.array([[0,-.008,.0015]],np.float32)
+        no=np.array([tuple(n) for n in c.no],np.float32)
+        for s,q in(('L',1),('R',-1)): r=np.linalg.norm((X-(lc+np.array([q*.031,.012,.008],np.float32)))/np.array([.020,.030,.022]),axis=1);d['puff'+s]=(np.exp(-r*r*1.1)*.0085)[:,None]*no*(jw*.0+1)
+        for k in d: d[k]=d[k].astype(np.float32)
     def __init__(c,id,macro,targets,expr=1.0,neckcut=None):
         clear();c.id=id;t={}
         for k,v in targets.items():
@@ -74,6 +89,7 @@ class Char:
             b.shape_key_clear();return out
         L=lambda n:[(n.replace('*','left'),1),(n.replace('*','right'),1)]
         for nm,ls in {'closeL':[('eye-left-closure',1)],'closeR':[('eye-right-closure',1)],'wide':L('eye-*-opened-up'),'brow':L('eyebrows-*-down')+[('nose-compression',.6)],'worry':L('eyebrows-*-inner-up'),'up':L('eyebrows-*-up'),'open':[('mouth-open',1)],'smile':[('mouth-corner-puller',1)],'sad':[('mouth-depression',1),('mouth-depression-retraction',.5)],'grit':[('mouth-retraction',.8),('mouth-parling',.0),('mouth-part-later',1)],'purse':[('mouth-pursing',1),('mouth-protusion',.5)],'snarl':[('mouth-upward-retraction',1),('nose-left-elevation',.7),('nose-right-elevation',.7)]}.items(): c.delta[nm]=deltas(ls)
+        if id in RICH: c.rich(deltas)
         c.joints();c.gap=.006;c.parts=[];c.meta={'id':id}
     def h(c,n): return c.r.data.bones[n].head_local.copy()
     def joints(c):
@@ -308,7 +324,7 @@ class Char:
         H['off']=[[round(x/u,5) for x in ((R[BN[PAR[i]]].transposed()@(J[n]-J[BN[PAR[i]]])) if PAR[i]>=0 else Vector((0,1.02*u,J['hips'].z)))] for i,n in enumerate(BN)]
         H['bind']=[[round(x/ (u if k>8 else 1),5) for k,x in enumerate([R[n][i][j] for j in range(3) for i in range(3)]+list(J[n]))] for n in BN]
         H['s']=round(u,4);H['meshes']={}
-        H['meshes']['cloth']=mesh(c.pack_cloth());M,mo=c.head;H['meshes']['head']=mesh(M,mo)
+        H['meshes'].update({} if H.get('base') else {'cloth':mesh(c.pack_cloth())});M,mo=c.head;H['meshes']['head']=mesh(M,mo)
         for o,kind,k in c.parts:
             if kind=='rigid': H['meshes'][k['name']]=mesh(k['M'],None,J['head'])
         e=c.eyec;H['eyes']={s:[round(x,5) for x in (js(e[s]-Vector((0,0,c.zmin)))-J['head'])/u]+[round(c.eyer/u,5)] for s in 'LR'}
@@ -369,6 +385,11 @@ class Char:
                     if q not in si: si.add(q);st.append(q)
         print('  lip line',len(loop),'of',[len(L) for L in loops],'mouth faces',len(si),'width',round(max(c.co[i].x for i in loop)/lx,2));assert all((min(a,b),max(a,b)) in ev for a,b in lk) and len(si)<900,'mouth is not closed'
         out=[p for k,p in enumerate(sk) if k not in si];c.headp=out
+        if c.id in RICH:  # outline of the lips on the face canvas: [u, top, seam, bottom] from one corner to the other
+            lv={i for p in out for i in p if 'lips' in c.grp[i]};mx=max(abs(c.co[i].x) for i in lv);lp=[]
+            for k in range(-6,7):
+                x=k/6*mx*.985;q=[c.co[i] for i in lv if abs(c.co[i].x-x)<mx*.14] or [c.co[i] for i in lv];sm_=min((c.co[i] for i in loop),key=lambda v:abs(v.x-x));top=max(q,key=lambda v:v.z);bot=min(q,key=lambda v:v.z);lp.append([round(c.headuv(Vector((x,0,0)))[0],4)]+[round(c.headuv(Vector((x,0,v.z)))[1],4) for v in (top,sm_,bot)])
+            c.meta['lip']=lp;print('  lips',lp[0],lp[6],lp[12])
         # shut the lips completely at rest: no sliver of teeth
         cu=[sorted((c.co[i].x,c.co[i].z) for i in loop if (c.delta['open'][i][2]>-.012)==u) for u in(True,False)];at=lambda L,x:float(np.interp(x,[p[0] for p in L],[p[1] for p in L]))
         for i in loop: x=c.co[i].x;c.co[i].z=(at(cu[0],x)+at(cu[1],x))/2+(-.0003 if c.delta['open'][i][2]>-.012 else .0003)
@@ -387,13 +408,13 @@ class Char:
                 for t in((a,b,b+nl),(a,b+nl,a+nl)): IX.append(t);IX.append(t[::-1])
         # teeth: two clean arcs; the lower one drops with the jaw
         zl=mc.z;low_=[i for i in loop if abs(c.co[i].x-mc.x)<lx*.4 and c.delta['open'][i][2]<-.01];up_=[i for i in loop if abs(c.co[i].x-mc.x)<lx*.4 and i not in low_];jw=lambda k,g:sum((Vector(c.delta[k][i]) for i in g),Vector())/max(1,len(g))
-        for z0,z1,low in((zl-.0020,zl+.010,0),(zl-.0100,zl+.0012,1)):
+        for z0,z1,low in((zl-.0020,zl+.0145,0),(zl-.0100,zl+.0012,1)):
             b0=len(V);n=14;wd=.70 if low else .86
             for i in range(n+1):
                 a=(i/n-.5)*2.3
                 for z in(z0,z1):
                     q=Vector((math.sin(a)*lx*wd,mc.y+(.0085 if low else .0065)+(1-math.cos(a))*lx*1.0,z));V.append(js(q-Vector((0,0,c.zmin))));N.append(js(Vector((math.sin(a)*.5,-1,.2)).normalized()));UV.append(SWX(2));SI.append([BI['head'],0,0,0]);SW.append([1,0,0,0])
-                    for k in mo: mo[k].append(tuple(js(jw(k,low_)*{'open':.96,'grit':0,'snarl':.3,'smile':.6}.get(k,1.05) if low else Vector((0,jw(k,up_).y,0)))))
+                    for k in mo: mo[k].append(tuple(js(jw(k,low_)*{'open':.96,'grit':0,'snarl':.3,'smile':.6,'jawS':1,'jawF':1}.get(k,1.05 if k in OLD else 0) if low else Vector((0,jw(k,up_).y if k in OLD else 0,0)))))
             for i in range(n): a=b0+2*i;IX.extend([(a,a+2,a+3),(a,a+3,a+1)])
         part([p for p in c.polys if all('helper-tongue' in c.grp[i] for i in p)],lambda p:SWX(3))
         for s in 'lr':
@@ -414,7 +435,7 @@ class Char:
             for i,row in enumerate(rows):
                 for j,(p,nn,fi,hit) in enumerate(row):
                     V.append(js(p-Vector((0,0,c.zmin))));tt=(j-2)/2;N.append(js((nn+Vector((0,0,tt*.8))).normalized()));UV.append(SWX(5));SI.append([BI['head'],0,0,0]);SW.append([1,0,0,0]);T=tr[fi];A=[c.co[k] for k in T];wa=bary(hit,*A)
-                    for k in mo: d=sum((Vector(c.delta[k][T[a]])*float(wa[a]) for a in range(3)),Vector());mo[k].append(tuple(js(d*(gain if k in('brow','worry','up') else 1))))
+                    for k in mo: d=sum((Vector(c.delta[k][T[a]])*float(wa[a]) for a in range(3)),Vector());mo[k].append(tuple(js(d*(gain if k in('brow','worry','up') or k[:4]=='brow' else 1))))
             w=len(rows[0])
             for i in range(n):
                 for j in range(w-1):
