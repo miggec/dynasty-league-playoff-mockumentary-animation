@@ -1,0 +1,9 @@
+// node render.js sheet out.png | node render.js all outdir
+const { chromium } = require('playwright'), { draw } = require('./cast.js'), fs = require('fs'); (async () => { const [, , mode, out] = process.argv, b = await chromium.launch();
+const font = `@font-face{font-family:Anybody;src:url(data:font/woff2;base64,${fs.readFileSync(__dirname + '/../../album/fonts/anybody.woff2').toString('base64')});font-weight:100 900}`;
+const defs = `<svg width="0" height="0" style="position:absolute"><filter id="wob" filterUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="900"><feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+const I = 'phil nelms ben tommy rosen fiely okeefe aaron miguel george'.split(' '), L = [...I.map(i => [i, '']), ...I.map(i => [i, 'win']), ...I.map(i => [i, 'sad']), ['ghost', ''], ['sheet', ''], ['tpower', ''], ['abdulla', '']];
+const svg = ([i, m], w) => `<svg viewBox="-10 -46 320 400" width="${w}" height="${w * 1.25}" style="display:block"><g filter="url(#wob)" transform="translate(3 3)">${draw(i, m)}</g></svg>`;
+if (mode === 'sheet') { const p = await b.newPage({ viewport: { width: 1600, height: 1000 } }); await p.setContent(`<style>${font}body{margin:0;display:grid;grid-template-columns:repeat(10,160px);background:#a8cfe8}</style>${defs}${L.map(x => svg(x, 160)).join('')}`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: out }); }
+else await Promise.all([0, 1, 2, 3].map(async k => { const p = await b.newPage({ viewport: { width: 480, height: 600 } }); for (const x of L.filter((_, i) => i % 4 === k)) { await p.setContent(`<style>${font}body{margin:0}</style>${defs}${svg(x, 480)}`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `${out}/${x[0]}${x[1] && '_' + x[1]}.png`, omitBackground: true }); } }));
+await b.close(); })();
