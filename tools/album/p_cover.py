@@ -24,7 +24,7 @@ def build():
     first=''.join(f'<li><a class="stk" href="{l}" style="--c:{COL[ID[o]]}"><div class="f">{img(o)}</div><div class="cap">{t}</div></a></li>' for o,t,l in PACK[:5])
     body=f'''<header class="hero"><div class="w"><h1>Dynasty Warriors<br><span>sticker album</span></h1>
 <p class="lead">Six seasons, 440 regular-season games, 109 trades and one roster spot permanently reserved for Tim Tebow. The history of a ten-team dynasty league, and of the people who keep doing this to themselves.</p></div>
-<img class="team" src="img/team.webp" width="1679" height="551" alt="The ten managers as cartoon stickers, cheering in two rows"></header>
+<img class="team" src="img/team.webp" width="1729" height="551" alt="The ten managers as cartoon stickers, cheering in two rows"></header>
 <section class="paper" style="padding-top:clamp(34px,5vw,64px)"><div class="w"><h2>In this album</h2><ul class="toc">{tl}</ul></div></section>
 <section class="pop"><div class="w"><h2>Open a packet</h2><p class="lead">Five facts from around the album. Tap one to read more.</p><ul class="packet" aria-live="polite">{first}</ul><button class="btn" type="button" id="open">Open another packet</button></div></section>
 <section style="padding-bottom:0"><div class="w"><h2>Roll of honour</h2><p class="lead">Six toilet bowls and champions, less the one still being played.</p><div style="margin-top:36px">{"".join(rows)}</div></div></section>'''
